@@ -314,8 +314,8 @@ def build(group, style, hangul):
         comps = []
         for column, row in dots:
             row += SHIFT
-            # Italic 은 원본처럼 반칸 단위로 민다: 다섯 줄에 두 반칸
-            lean = round((row - 3) * 0.4) if "Italic" in style else 0
+            # Italic 은 원본의 l 과 똑같이 두 줄마다 반칸씩 민다
+            lean = row // 2 - 1 if "Italic" in style else 0
             for strike in strikes:
                 jx, jy = (max(-25, min(25, rng.gauss(0, sd))) for sd in JITTER)
                 x = (2 * MARGIN + column + 1 + lean) * cell / 12
