@@ -2,7 +2,7 @@
 .ruff_cache/
 __pycache__/
 
-# scripts/build.py 가 만든다
+# Made by scripts/build.py and scripts/webfonts.py
 fonts/
 
 dist/

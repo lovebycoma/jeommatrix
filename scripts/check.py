@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""만든 폰트를 검사한다: 원본 글리프가 그대로인지, 한글이 다 있는지, 세 형식이 같은지.
+"""Check the built fonts: original glyphs untouched, Hangul complete, formats identical.
 
-    .venv/bin/python scripts/check.py       # build.py 와 webfonts.py 다음에
+    .venv/bin/python scripts/check.py
+
+Run it after build.py and webfonts.py.
 """
 
 import sys
@@ -14,7 +16,7 @@ from webfonts import DYNAMIC
 
 
 def dots_of_otf(charstring):
-    """to_otf 가 만든 글리프의 점 위치"""
+    """The dot positions of a glyph made by to_otf."""
     charstring.decompile()
     x = y = 0
     dots, stack = [], []
@@ -31,6 +33,7 @@ def dots_of_otf(charstring):
 
 
 def check(group, style):
+    """The name of a font and the checks it fails."""
     name = f"{group}-{style}"
     source = TTFont(SOURCES / f"DotMatrix{name}.ttf")
     ttf = TTFont(OUT / "ttf" / f"{FAMILY}{name}.ttf")
@@ -51,18 +54,18 @@ def check(group, style):
     slices = [set(TTFont(p).getBestCmap()) for p in DYNAMIC.glob(f"{FAMILY}{name}.*.woff2")]
 
     tests = {
-        "원본 글리프가 그대로이다": all(
+        "original glyphs are unchanged": all(
             glyf[g] == source["glyf"][g] and hmtx[g] == source["hmtx"][g] for g in source.getGlyphOrder()
         ),
-        "원본 글자가 그대로이다": all(cmap[c] == g for c, g in old_cmap.items()),
-        "더한 글자는 한글뿐이다": cmap.keys() - old_cmap.keys() == hangul,
-        "한글은 영문 두 칸이다": {hmtx[cmap[c]][0] for c in hangul} == {2 * hmtx["A"][0]},
-        "OTF 의 점이 TTF 와 같다": all(map(same_dots, ttf.getGlyphOrder())),
-        "세 형식의 글자가 같다": cmap == otf.getBestCmap() == woff2.getBestCmap(),
-        "다이나믹 서브셋에 모든 글자가 한 번씩 있다": (
+        "original characters are unchanged": all(cmap[c] == g for c, g in old_cmap.items()),
+        "only Hangul is added": cmap.keys() - old_cmap.keys() == hangul,
+        "Hangul is two Latin cells wide": {hmtx[cmap[c]][0] for c in hangul} == {2 * hmtx["A"][0]},
+        "OTF dots match the TTF": all(map(same_dots, ttf.getGlyphOrder())),
+        "all formats have the same characters": cmap == otf.getBestCmap() == woff2.getBestCmap(),
+        "the dynamic subset has every character once": (
             set().union(*slices) == cmap.keys() and sum(map(len, slices)) == len(cmap)
         ),
-        "버전이 맞다": ttf["name"].getDebugName(5) == f"Version {VERSION}",
+        "the version is right": ttf["name"].getDebugName(5) == f"Version {VERSION}",
     }
     return name, [title for title, passed in tests.items() if not passed]
 
@@ -73,7 +76,7 @@ def main():
         for job in [pool.submit(check, g, s) for g in GROUPS for s in STYLES]:
             name, errors = job.result()
             failed |= bool(errors)
-            print(f"{name}: {'실패: ' + ', '.join(errors) if errors else '통과'}")
+            print(f"{name}: {'FAILED: ' + ', '.join(errors) if errors else 'ok'}")
     sys.exit(failed)
 
 
