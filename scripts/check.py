@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """만든 폰트를 검사한다: 원본 글리프가 그대로인지, 한글이 다 있는지, 세 형식이 같은지.
 
-    .venv/bin/python scripts/check.py
+    .venv/bin/python scripts/check.py       # build.py 와 webfonts.py 다음에
 """
 
 import sys
@@ -10,6 +10,7 @@ from concurrent.futures import ProcessPoolExecutor
 from fontTools.ttLib import TTFont
 
 from build import FAMILY, GROUPS, JAMO, OUT, SOURCES, STYLES, SYLLABLES, VERSION
+from webfonts import DYNAMIC
 
 
 def dots_of_otf(charstring):
@@ -47,6 +48,8 @@ def check(group, style):
         got = [(x - start[0], y - start[1]) for x, y in dots_of_otf(charstrings[glyph_name])]
         return glyph_name == "_" or got == want
 
+    slices = [set(TTFont(p).getBestCmap()) for p in DYNAMIC.glob(f"{FAMILY}{name}.*.woff2")]
+
     tests = {
         "원본 글리프가 그대로이다": all(
             glyf[g] == source["glyf"][g] and hmtx[g] == source["hmtx"][g] for g in source.getGlyphOrder()
@@ -56,6 +59,9 @@ def check(group, style):
         "한글은 영문 두 칸이다": {hmtx[cmap[c]][0] for c in hangul} == {2 * hmtx["A"][0]},
         "OTF 의 점이 TTF 와 같다": all(map(same_dots, ttf.getGlyphOrder())),
         "세 형식의 글자가 같다": cmap == otf.getBestCmap() == woff2.getBestCmap(),
+        "다이나믹 서브셋에 모든 글자가 한 번씩 있다": (
+            set().union(*slices) == cmap.keys() and sum(map(len, slices)) == len(cmap)
+        ),
         "버전이 맞다": ttf["name"].getDebugName(5) == f"Version {VERSION}",
     }
     return name, [title for title, passed in tests.items() if not passed]

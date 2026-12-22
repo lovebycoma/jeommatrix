@@ -52,9 +52,15 @@ If a syllable looks wrong, please [open an issue](https://github.com/lovebycoma/
 
 ## Setting up
 
-Download `JeomMatrix.zip` from [Releases](https://github.com/lovebycoma/jeommatrix/releases). It holds `ttf` (TrueType outlines) and `otf` (CFF outlines) for desktop applications, and `webfonts` (`.woff2`) for the web. The TTF and OTF fonts look the same and share their names, so **install only one of the two**. If you are not sure, take `ttf`.
+Download `JeomMatrix.zip` from [Releases](https://github.com/lovebycoma/jeommatrix/releases). It holds `ttf` (TrueType outlines) and `otf` (CFF outlines) for desktop applications, and `webfonts` (`.woff2` and CSS) for the web. The TTF and OTF fonts look the same and share their names, so **install only one of the two**. If you are not sure, take `ttf`.
 
 Then pick **JeomMatrix Code** for ligatures, or **JeomMatrix Mono** for none.
+
+On the web, upload the `webfonts` folder and link its CSS. The dynamic subset splits the fonts into small files, and the browser loads only those with characters of the page. For the whole fonts, use `jeommatrix-code.css`. For Mono, write `mono` in place of `code`.
+
+```html
+<link rel="stylesheet" href="webfonts/jeommatrix-code-dynamic-subset.css">
+```
 
 The line height of the fonts is 12 rows, about 1.2 em. If Korean text feels tight, try 1.4.
 
@@ -105,6 +111,7 @@ You need Python 3.10 or later.
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 .venv/bin/python scripts/build.py
+.venv/bin/python scripts/webfonts.py
 .venv/bin/python scripts/check.py
 ```
 

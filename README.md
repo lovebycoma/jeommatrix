@@ -52,9 +52,15 @@
 
 ## 설치와 설정
 
-[Releases](https://github.com/lovebycoma/jeommatrix/releases)에서 `JeomMatrix.zip`을 받으세요. 데스크톱용 `ttf`(TrueType)와 `otf`(CFF), 웹용 `webfonts`(`.woff2`)가 들어 있습니다. TTF와 OTF는 모양과 이름이 같으니 **둘 중 하나만 설치하세요.** 잘 모르겠으면 `ttf`를 고르면 됩니다.
+[Releases](https://github.com/lovebycoma/jeommatrix/releases)에서 `JeomMatrix.zip`을 받으세요. 데스크톱용 `ttf`(TrueType)와 `otf`(CFF), 웹용 `webfonts`(`.woff2`, CSS)가 들어 있습니다. TTF와 OTF는 모양과 이름이 같으니 **둘 중 하나만 설치하세요.** 잘 모르겠으면 `ttf`를 고르면 됩니다.
 
 그다음 합자를 쓰려면 **JeomMatrix Code**, 쓰지 않으려면 **JeomMatrix Mono**를 고르세요.
+
+웹에서는 `webfonts` 폴더를 서버에 올리고 CSS를 연결하세요. 다이나믹 서브셋은 폰트를 작은 파일로 나눠 두고 페이지에 나온 글자의 파일만 받습니다. 폰트를 통째로 받으려면 `jeommatrix-code.css`를 쓰세요. Mono는 파일 이름의 `code`를 `mono`로 바꾸면 됩니다.
+
+```html
+<link rel="stylesheet" href="webfonts/jeommatrix-code-dynamic-subset.css">
+```
 
 폰트의 줄 높이는 12줄, 약 1.2em입니다. 한글이 많은 글이 답답해 보이면 1.4 정도로 늘려 보세요.
 
@@ -105,6 +111,7 @@ Python 3.10 이상이 필요합니다.
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 .venv/bin/python scripts/build.py
+.venv/bin/python scripts/webfonts.py
 .venv/bin/python scripts/check.py
 ```
 
