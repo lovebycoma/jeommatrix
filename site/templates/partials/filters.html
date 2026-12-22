@@ -1,4 +1,4 @@
-{# SVG filters used by style.css. They change only how the text is painted. #}
+{# The SVG filter of the light theme, used by style.css. It changes only how the text is painted. #}
 <svg class="filters" width="0" height="0" aria-hidden="true" focusable="false">
   {# Ink on paper: the edge bleeds along the fibers and the ribbon prints unevenly. #}
   <filter id="ink" x="-1%" y="-5%" width="102%" height="110%" color-interpolation-filters="sRGB">
@@ -7,29 +7,5 @@
     <feTurbulence type="fractalNoise" baseFrequency="0.012 0.35" numOctaves="2" seed="3"/>
     <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.4 0 0 0 0.3" result="ribbon"/>
     <feComposite in="bled" in2="ribbon" operator="in"/>
-  </filter>
-
-  {# A photo of an LCD: the lens splits the light into red, green and blue.
-     The text keeps a white core, and the glow around it falls apart into colors. #}
-  <filter id="lcd" x="-5%" y="-50%" width="110%" height="200%" color-interpolation-filters="sRGB">
-    <feColorMatrix in="SourceGraphic" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r"/>
-    <feColorMatrix in="SourceGraphic" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="g"/>
-    <feColorMatrix in="SourceGraphic" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="b"/>
-
-    <feOffset in="r" dx="-0.8" result="red"/>
-    <feOffset in="b" dx="0.8" result="blue"/>
-    <feBlend in="red" in2="g" mode="screen"/>
-    <feBlend in2="blue" mode="screen" result="text"/>
-
-    <feGaussianBlur in="r" stdDeviation="3.5"/>
-    <feOffset dx="-5" result="red-glow"/>
-    <feGaussianBlur in="g" stdDeviation="3" result="green-glow"/>
-    <feGaussianBlur in="b" stdDeviation="4.5"/>
-    <feOffset dx="5" result="blue-glow"/>
-    <feBlend in="red-glow" in2="green-glow" mode="screen"/>
-    <feBlend in2="blue-glow" mode="screen"/>
-    <feComposite in2="SourceAlpha" operator="out" result="glow"/>
-
-    <feBlend in="text" in2="glow" mode="screen"/>
   </filter>
 </svg>

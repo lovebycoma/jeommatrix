@@ -13,8 +13,7 @@ source = "GitHub"
 [extra.ui]
 skip = "Skip to content"
 languages = "Language"
-light = "Light"
-dark = "Dark"
+dark = "Dark mode"
 
 [extra.editor]
 title = "Try it"
@@ -94,7 +93,7 @@ answer = "Most Hangul is drawn in 9 × 9 dots. Syllables with many strokes, such
 ## What to expect {#limits}
 
 - Syllables with many strokes look dense, more so in Bold and at small sizes.
-- 21 pairs of rare syllables, such as 롲 and 롳, look exactly the same. None is among the 2,350 syllables in everyday use.
+- A few rare syllables look the same as each other: 21 pairs, none of them among the 2,350 syllables of everyday Korean.
 - Hanja, kana and fullwidth punctuation are not included.
 
 ## Install {#install}

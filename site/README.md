@@ -13,8 +13,8 @@ zola serve --drafts   # adds the cover maker at /cover/
 | Path | What it is |
 | --- | --- |
 | `content/ko`, `content/en` | The texts, one page per language |
-| `templates` | HTML; `partials/filters.html` holds the SVG filters |
-| `static/style.css` | Styles, light (ink) and dark (LCD) |
+| `templates` | HTML; `partials/filters.html` holds the SVG filter for the ink |
+| `static/style.css` | Styles, light (ink) and dark (glow) |
 | `static/*.js` | Theme, type tester, language redirect |
 | `static/_headers` | Security and cache headers for Cloudflare Pages |
 | `static/fonts` | Copied from the build by `sync-fonts.sh` |

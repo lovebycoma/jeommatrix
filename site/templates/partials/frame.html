@@ -1,0 +1,7 @@
+{# A box drawn with the letters of the font. The lines are longer than needed; style.css cuts them. #}
+<div class="edges" aria-hidden="true">
+  <span class="top"><span>┌</span><span class="line">{% for _ in range(end=100) %}─{% endfor %}</span><span>┐</span></span>
+  <span class="left">{% for _ in range(end=300) %}│ {% endfor %}</span>
+  <span class="right">{% for _ in range(end=300) %}│ {% endfor %}</span>
+  <span class="bottom"><span>└</span><span class="line">{% for _ in range(end=100) %}─{% endfor %}</span><span>┘</span></span>
+</div>

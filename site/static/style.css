@@ -1,15 +1,19 @@
 /* Everything is text in one font and one size, like the output of a dot matrix
-   printer. --dot is the pitch of the dots, and an em is 2048 / 204 of them. */
+   printer. All sizes are in rem: 1rem is the text size, which grows with the
+   screen (see html), and the rest follows from the grid of the font. */
 
 :root {
-  --dot: 0.125rem; /* 2px */
-  --size: calc(var(--dot) * 2048 / 204);
+  --dot: calc(204rem / 2048); /* the pitch of the dots */
+  --cell: calc(1223rem / 2048); /* the width of a Latin letter: 6 dots */
   --line: calc(var(--dot) * 16);
-  --measure: 64ch; /* 64 Latin or 32 Hangul letters */
+  --measure: calc(var(--cell) * 64); /* 64 Latin or 32 Hangul letters */
 
   color-scheme: light;
   --paper: #f4f4f2;
   --ink: #17171c;
+  --mark: #fff06a; /* selected text: a highlighter on paper */
+  --mark-text: var(--ink);
+  --mark-shadow: none;
   --filter: url("#ink");
 }
 
@@ -17,13 +21,15 @@
   color-scheme: dark;
   --paper: #07080b;
   --ink: #f4f8ff;
-  --filter: url("#lcd");
-}
-
-@media (min-width: 48rem) {
-  :root {
-    --dot: 0.1875rem; /* 3px */
-  }
+  --mark: var(--ink); /* selected text: inverted, as in a terminal */
+  --mark-text: #14203c; /* not black: the light around it spills over */
+  --mark-shadow: 0 0 0.12rem rgb(20 32 60 / 0.6);
+  /* Bloom: each layer blurs wider and turns bluer, so the light falls off like a real one. */
+  --filter:
+    drop-shadow(0 0 0.06rem rgb(235 242 255 / 0.45))
+    drop-shadow(0 0 0.22rem rgb(170 200 255 / 0.32))
+    drop-shadow(0 0 0.7rem rgb(110 155 255 / 0.3))
+    drop-shadow(0 0 2rem rgb(110 155 255 / 0.28));
 }
 
 /* Base */
@@ -38,6 +44,8 @@
 }
 
 html {
+  /* 20px on a phone, 30px at 1280px, 40px at most. */
+  font-size: clamp(110%, 98% + 1.128vw, 251%);
   background: var(--paper);
   color: var(--ink);
   scroll-padding-top: var(--line);
@@ -47,12 +55,12 @@ html {
 
 body {
   padding: var(--line);
-  font: 400 var(--size) / var(--line) "JeomMatrix Code", monospace;
+  font: 400 1rem / var(--line) "JeomMatrix Code", monospace;
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
 
-/* Paint all text through the SVG filter of the theme. */
+/* Paint all text through the filter of the theme. */
 .bar,
 .tools,
 .skip,
@@ -61,7 +69,6 @@ h2,
 h3,
 p,
 li,
-label,
 textarea,
 table,
 pre,
@@ -124,7 +131,6 @@ p,
 ul,
 ol,
 table,
-label,
 h3 {
   max-width: var(--measure);
 }
@@ -134,18 +140,18 @@ ul {
 }
 
 ol {
-  padding-left: 3ch;
+  padding-left: calc(var(--cell) * 3);
 }
 
 .prose ul {
-  padding-left: 2ch;
+  padding-left: calc(var(--cell) * 2);
   list-style: "- ";
 }
 
 a {
   color: inherit;
-  text-decoration-thickness: var(--dot);
-  text-underline-offset: calc(var(--dot) * 2);
+  text-decoration: none;
+  white-space: nowrap;
 }
 
 .prose pre {
@@ -159,7 +165,7 @@ table {
 
 th,
 td {
-  padding-right: 3ch;
+  padding-right: calc(var(--cell) * 3);
   text-align: start;
   vertical-align: top;
 }
@@ -175,28 +181,63 @@ td:last-child {
   }
 }
 
-/* Interaction: inverted text instead of boxes. */
+/* Interaction */
 
-::selection,
-a:hover,
-a:focus-visible,
-button:hover,
-button:focus-visible,
-button[aria-pressed="true"],
-[aria-current="page"] {
-  background: var(--ink);
-  color: var(--paper);
+::selection {
+  background: var(--mark);
+  color: var(--mark-text);
+  text-shadow: var(--mark-shadow);
+}
+
+/* Links, and buttons that are active or hovered: a line of the letter ─ under the
+   text, cut to its width. Links stay on one line, since the line cannot wrap. */
+a,
+button {
+  --inset: 0; /* from the sides of the box to the text */
+  --drop: calc(var(--dot) * 7); /* below the box */
+  position: relative;
+}
+
+/* These boxes have padding, and are a line high: 2 dots more than the text of a link. */
+.bar a,
+button {
+  --inset: var(--cell);
+  --drop: calc(var(--dot) * 5);
+}
+
+:is(
+  :is(main, footer) a,
+  .bar a:hover,
+  button:hover,
+  button[aria-pressed="true"],
+  [aria-current="page"]
+)::after {
+  content: "────────────────────────────────";
+  content: "────────────────────────────────" / ""; /* not read aloud */
+  position: absolute;
+  inset-inline: var(--inset);
+  bottom: calc(var(--drop) * -1);
+  height: calc(var(--dot) * 12);
+  overflow: hidden;
+  line-height: calc(var(--dot) * 12);
+  white-space: nowrap;
+  text-align: start;
+  pointer-events: none;
+}
+
+/* These have a line already, so they turn bold. */
+:is(main, footer) a:hover {
+  font-weight: 700;
 }
 
 a:focus-visible,
-button:focus-visible,
-textarea:focus-visible {
+button:focus-visible {
   outline: var(--dot) solid var(--ink);
   outline-offset: var(--dot);
 }
 
 button {
-  padding-inline: 1ch;
+  padding-inline: var(--cell);
   border: 0;
   background: none;
   color: inherit;
@@ -223,7 +264,7 @@ html:not(.js) .needs-js {
   flex-wrap: wrap;
   justify-content: space-between;
   /* The text of the links, not their padding, lines up with the page. */
-  margin: 0 -1ch calc(var(--line) * 2);
+  margin: 0 calc(var(--cell) * -1) calc(var(--line) * 2);
 }
 
 .bar ul {
@@ -232,23 +273,17 @@ html:not(.js) .needs-js {
 
 .bar a {
   display: block;
-  padding-inline: 1ch;
-  text-decoration: none;
+  padding-inline: var(--cell);
 }
 
-/* Both labels share one cell, so the button keeps its width. */
+/* On the right, also when it wraps on a narrow screen. */
 #theme {
-  display: grid;
-  text-align: end;
+  margin-left: auto;
 }
 
-#theme > span {
-  grid-area: 1 / 1;
-}
-
-[data-theme="light"] .to-light,
-[data-theme="dark"] .to-dark {
-  visibility: hidden;
+[data-theme="light"] .if-dark,
+[data-theme="dark"] .if-light {
+  display: none;
 }
 
 /* Sections */
@@ -263,18 +298,83 @@ main {
 
 .tools {
   display: flex;
-  flex-wrap: wrap;
-  margin-left: -1ch;
+  margin-inline: calc(var(--cell) * -1);
 }
 
-.editor label {
-  display: block;
-  margin-block: var(--line);
+/* All buttons are as wide as the widest icon, =>, and so are their lines. */
+.tools button {
+  width: calc(var(--cell) * 4);
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* A box of the letters ┌ ─ ┐ │ └ ┘. Its size is a whole number of cells and dots,
+   so the lines meet at the corners. */
+.frame {
+  --row: calc(var(--dot) * 12); /* the height of a letter, without line spacing */
+  position: relative;
+  max-width: var(--measure);
+  width: round(down, 100%, var(--cell));
+  padding: var(--row) calc(var(--cell) * 2);
+}
+
+.edges {
+  position: absolute;
+  inset: 0;
+  line-height: var(--row);
+  pointer-events: none;
+  filter: var(--filter);
+}
+
+.edges > span {
+  position: absolute;
+  overflow: hidden;
+}
+
+.top,
+.bottom {
+  display: flex;
+  inset-inline: 0;
+  height: var(--row);
+}
+
+.top {
+  top: 0;
+}
+
+.bottom {
+  bottom: 0;
+}
+
+.line {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.left,
+.right {
+  inset-block: calc(var(--row) - var(--dot)); /* one dot over the corners, to hide the seam */
+  width: var(--cell);
+}
+
+.left {
+  left: 0;
+}
+
+.right {
+  right: 0;
+}
+
+/* The box in bold shows the focus of the text area. */
+.frame:has(textarea:focus-visible) .edges {
+  font-weight: 700;
 }
 
 textarea {
   display: block;
   width: 100%;
+  margin-top: var(--line);
   field-sizing: content;
   resize: none;
   overflow: hidden;
@@ -282,6 +382,7 @@ textarea {
   background: none;
   color: inherit;
   caret-color: currentColor;
+  outline: 0;
   font-variant-ligatures: none;
 }
 
@@ -296,12 +397,12 @@ textarea.ligatures {
 .strokes {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--line) 6ch;
+  gap: var(--line) calc(var(--cell) * 6);
 }
 
 .strokes pre {
   margin: 0 0 calc(var(--dot) * 6);
-  line-height: 1ch; /* square, like the grid of the printer */
+  line-height: var(--cell); /* square, like the grid of the printer */
 }
 
 footer {
@@ -330,15 +431,6 @@ footer {
   [data-theme="dark"] {
     --paper: #000;
     --ink: #fff;
-  }
-}
-
-@media (forced-colors: active) {
-  button[aria-pressed="true"],
-  [aria-current="page"] {
-    forced-color-adjust: none;
-    background: Highlight;
-    color: HighlightText;
   }
 }
 

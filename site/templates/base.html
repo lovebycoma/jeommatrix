@@ -32,10 +32,9 @@
         {% endfor %}
       </ul>
     </nav>
-    {# Shows the theme it switches to. #}
-    <button type="button" id="theme" class="needs-js">
-      <span class="to-dark"><span aria-hidden="true">☾ </span>{{ t.dark }}</span>
-      <span class="to-light"><span aria-hidden="true">☀ </span>{{ t.light }}</span>
+    {# A switch drawn with letters: the knob is on the side of the theme in use. #}
+    <button type="button" id="theme" class="needs-js" role="switch" aria-checked="false" aria-label="{{ t.dark }}" title="{{ t.dark }}">
+      <span aria-hidden="true">☀ <span class="if-light">●──</span><span class="if-dark">──●</span> ☾</span>
     </button>
   </header>
 
@@ -44,8 +43,8 @@
   </main>
 
   <footer>
-    <p>JeomMatrix {{ config.extra.version }}, <a href="{{ config.extra.license }}" rel="license">SIL Open Font License 1.1</a></p>
-    <p><a href="{{ config.extra.repository }}">{{ config.extra.repository | replace(from="https://", to="") }}</a></p>
+    <p>JeomMatrix {{ config.extra.version }}, <a href="{{ config.extra.license }}" rel="license">SIL Open Font License</a> 1.1</p>
+    <p><a href="{{ config.extra.repository }}">{{ config.extra.repository | replace(from="https://github.com/", to="") }}</a></p>
   </footer>
 </body>
 </html>

@@ -2,13 +2,15 @@
 {% set e = section.extra.editor %}
 <section class="editor needs-js" aria-labelledby="editor">
   <h2 id="editor">{{ e.title }}</h2>
-  <div class="tools" role="group" aria-label="{{ e.tools }}">
-    <button type="button" data-toggle="bold" aria-pressed="false" aria-label="{{ e.bold }}" title="{{ e.bold }}"><span aria-hidden="true" class="bold">B</span></button>
-    <button type="button" data-toggle="italic" aria-pressed="false" aria-label="{{ e.italic }}" title="{{ e.italic }}"><span aria-hidden="true" class="bold italic">I</span></button>
-    <button type="button" data-toggle="ligatures" aria-pressed="true" aria-label="{{ e.ligatures }}" title="{{ e.ligatures }}"><span aria-hidden="true">=&gt;</span></button>
-    <button type="button" data-toggle="zero" aria-pressed="false" aria-label="{{ e.zero }}" title="{{ e.zero }}"><span aria-hidden="true" class="zero">0</span></button>
-    <button type="button" data-reset aria-label="{{ e.reset }}" title="{{ e.reset }}"><span aria-hidden="true">↺</span></button>
+  <div class="frame">
+    {% include "partials/frame.html" %}
+    <div class="tools" role="group" aria-label="{{ e.tools }}">
+      <button type="button" data-toggle="bold" aria-pressed="false" aria-label="{{ e.bold }}" title="{{ e.bold }}"><span aria-hidden="true" class="bold">B</span></button>
+      <button type="button" data-toggle="italic" aria-pressed="false" aria-label="{{ e.italic }}" title="{{ e.italic }}"><span aria-hidden="true" class="bold italic">I</span></button>
+      <button type="button" data-toggle="ligatures" aria-pressed="true" aria-label="{{ e.ligatures }}" title="{{ e.ligatures }}"><span aria-hidden="true">=&gt;</span></button>
+      <button type="button" data-toggle="zero" aria-pressed="false" aria-label="{{ e.zero }}" title="{{ e.zero }}"><span aria-hidden="true" class="zero">0</span></button>
+      <button type="button" data-reset aria-label="{{ e.reset }}" title="{{ e.reset }}"><span aria-hidden="true">↺</span></button>
+    </div>
+    <textarea rows="3" aria-label="{{ e.label }}" spellcheck="false" autocomplete="off">{{ e.sample | trim }}</textarea>
   </div>
-  <label for="text">{{ e.label }}</label>
-  <textarea id="text" rows="3" spellcheck="false" autocomplete="off">{{ e.sample | trim }}</textarea>
 </section>
