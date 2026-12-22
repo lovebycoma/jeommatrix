@@ -1,5 +1,6 @@
-Copyright (c) 2025, Monad ABXY (https://monadabxy.com), with Reserved Font Name "Mona".
 Copyright 2026 The DotMatrix Project Authors (https://github.com/Gissio/font_DotMatrix)
+Copyright (c) 2025, Monad ABXY (https://monadabxy.com), with Reserved Font Name "Mona".
+Copyright 2026 The JeomMatrix Project Authors (https://github.com/lovebycoma/jeommatrix)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

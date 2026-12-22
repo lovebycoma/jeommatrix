@@ -30,6 +30,8 @@ SOURCES = ROOT / "vendor/dotmatrix"
 OUT = ROOT / "fonts"
 
 FAMILY = "JeomMatrix"
+VERSION = "1.000"
+URL = "https://github.com/lovebycoma/jeommatrix"
 GROUPS = ["Mono", "Code"]
 STYLES = ["Regular", "Bold", "Italic", "BoldItalic"]
 
@@ -154,18 +156,27 @@ def to_otf(font):
     font.recalcBBoxes = False  # TTF 를 저장할 때 이미 계산했다
 
 
-def rename(font, group):
+def rename(font, group, style):
+    """이름, 저작권, 만든 사람, 버전을 적는다. 원본의 저작권과 디자이너는 남긴다."""
+    names, ps_name = font["name"], f"{FAMILY}{group}-{style}"
     old, new = f"DotMatrix {group}", f"{FAMILY} {group}"
-    for r in font["name"].names:
-        s = str(r)
-        if r.nameID == 0:
-            s += (
-                "; Hangul derived from Mona Font: Copyright (c) 2025, Monad ABXY"
-                " (https://monadabxy.com)"
-            )
-        elif r.nameID in (1, 3, 4, 6, 16):
-            s = s.replace(old, new).replace(old.replace(" ", ""), new.replace(" ", ""))
-        r.string = s
+    for r in names.names:
+        if r.nameID in (1, 4, 6, 16):
+            s = str(r)
+            r.string = s.replace(old, new).replace(old.replace(" ", ""), new.replace(" ", ""))
+    for name_id, text in {
+        0: f"{names.getDebugName(0)}; Copyright (c) 2025, Monad ABXY (https://monadabxy.com);"
+           f" Copyright 2026 The {FAMILY} Project Authors ({URL})",
+        3: f"{VERSION};{ps_name}",
+        5: f"Version {VERSION}",
+        8: "Inha Chae",
+        9: "Stefan Schmidt (DotMatrix); Monad ABXY (Mona, Hangul); Inha Chae (Hangul adaptation)",
+        10: "DotMatrix with Hangul from Mona S 10, one pixel to a dot.",
+        11: URL,
+    }.items():
+        names.setName(text, name_id, 3, 1, 0x409)
+    font["head"].fontRevision = float(VERSION)
+    font["OS/2"].achVendID = "NONE"  # B2UF 는 원본 제작자의 것이다
 
 
 def read_pixels(glyphset, name):
@@ -339,7 +350,7 @@ def build(group, style, hangul):
     os2.ulUnicodeRange2 |= 1 << (52 - 32) | 1 << (56 - 32)
     os2.ulCodePageRange1 |= 1 << 19  # 949
     add_hangul_script(font)
-    rename(font, group)
+    rename(font, group, style)
 
     name = f"{FAMILY}{group}-{style}"
     for folder in ("ttf", "otf", "webfonts"):
