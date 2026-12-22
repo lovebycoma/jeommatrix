@@ -1,0 +1,48 @@
+# Builds and checks the fonts. A published release gets them as a zip:
+# create the release for a tag such as v1.000, matching VERSION in build.py.
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fonts:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python scripts/build.py
+      - run: python scripts/check.py
+      - name: Pack
+        run: |
+          mkdir -p dist/JeomMatrix
+          cp -r fonts/ttf fonts/otf fonts/webfonts OFL.txt README*.md dist/JeomMatrix/
+          cd dist && zip -qr JeomMatrix.zip JeomMatrix
+      - uses: actions/upload-artifact@v6
+        if: github.event_name != 'release'
+        with:
+          name: JeomMatrix
+          path: dist/JeomMatrix
+      - name: Attach to the release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version=$(sed -n 's/^VERSION = "\(.*\)"/\1/p' scripts/build.py)
+          [ "$TAG" = "v$version" ] || { echo "The tag $TAG is not v$version"; exit 1; }
+          gh release upload "$TAG" dist/JeomMatrix.zip --clobber
