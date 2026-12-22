@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JeomMatrix 테스트</title>
+<style>
+@font-face { font-family: "JM Mono"; src: url(fonts/webfonts/JeomMatrixMono-Regular.woff2?v=s10) }
+@font-face { font-family: "JM Mono"; font-weight: 700; src: url(fonts/webfonts/JeomMatrixMono-Bold.woff2?v=s10) }
+@font-face { font-family: "JM Mono"; font-style: italic; src: url(fonts/webfonts/JeomMatrixMono-Italic.woff2?v=s10) }
+@font-face { font-family: "JM Mono"; font-weight: 700; font-style: italic; src: url(fonts/webfonts/JeomMatrixMono-BoldItalic.woff2?v=s10) }
+@font-face { font-family: "JM Code"; src: url(fonts/webfonts/JeomMatrixCode-Regular.woff2?v=s10) }
+@font-face { font-family: "JM Code"; font-weight: 700; src: url(fonts/webfonts/JeomMatrixCode-Bold.woff2?v=s10) }
+@font-face { font-family: "JM Code"; font-style: italic; src: url(fonts/webfonts/JeomMatrixCode-Italic.woff2?v=s10) }
+@font-face { font-family: "JM Code"; font-weight: 700; font-style: italic; src: url(fonts/webfonts/JeomMatrixCode-BoldItalic.woff2?v=s10) }
+:root { --bg: #fff; --fg: #111; --line: #ccc; color-scheme: light }
+:root.dark { --bg: #111; --fg: #eee; --line: #444; color-scheme: dark }
+* { box-sizing: border-box }
+body { margin: 0; height: 100vh; display: flex; flex-direction: column; background: var(--bg); color: var(--fg); font: 14px system-ui, sans-serif }
+form { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--line) }
+label { display: flex; gap: 6px; align-items: center }
+output { min-width: 4ch }
+#text { flex: 1; width: 100%; padding: 16px; border: 0; outline: 0; resize: none; background: var(--bg); color: var(--fg);
+  background-origin: content-box; background-attachment: local; font-variant-ligatures: normal }
+</style>
+<form onsubmit="return false">
+  <label>폰트 <select id="family"><option>JM Mono<option>JM Code</select></label>
+  <label><input type="checkbox" id="bold"> Bold</label>
+  <label><input type="checkbox" id="italic"> Italic</label>
+  <label>크기 <input type="range" id="size" min="10" max="160" value="40"><output id="sizeOut"></output></label>
+  <label>줄 간격 <input type="range" id="lead" min="1" max="2" step="0.05" value="1.2"><output id="leadOut"></output></label>
+  <label><input type="checkbox" id="grid"> 칸 표시</label>
+  <label><input type="checkbox" id="dark"> 어둡게</label>
+  <button type="button" id="reset">예문으로</button>
+</form>
+<textarea id="text" spellcheck="false" aria-label="테스트 글"></textarea>
+<script>
+const SAMPLE = `안녕하세요, 점행렬 한글 Hello DotMatrix 0123
+동해물과 백두산이 마르고 닳도록
+|한글|폭은|영문|두칸|
+|abcd|efgh|ijkl|mnop|
+를 흫 뷁 쀍 꽃 뺐 읽었다 앉아 뚫린 핥다 ㅋㅋㅎㅎ ㅏㅑㅓㅕ
+「낫표」 《겹화살괄호》 〈홑화살〉 (괄호) [대괄호], 마침표.
+const 이름 = (값) => 값 !== null; // 한글 주석 -> <= >=`;
+const $ = id => document.getElementById(id);
+const text = $("text");
+text.value = SAMPLE;
+function update() {
+  const size = +$("size").value, lead = +$("lead").value;
+  Object.assign(text.style, {
+    fontFamily: `"${$("family").value}", monospace`,
+    fontWeight: $("bold").checked ? 700 : 400,
+    fontStyle: $("italic").checked ? "italic" : "normal",
+    fontSize: size + "px",
+    lineHeight: lead,
+  });
+  const cell = size * 1223 / 2048, row = size * lead;
+  text.style.backgroundImage = $("grid").checked
+    ? "linear-gradient(90deg, #f008 1px, transparent 1px), linear-gradient(#08f8 1px, transparent 1px)" : "none";
+  text.style.backgroundSize = `${cell}px 100%, 100% ${row}px`;
+  $("sizeOut").value = size + "px";
+  $("leadOut").value = lead;
+  document.documentElement.classList.toggle("dark", $("dark").checked);
+}
+document.querySelector("form").addEventListener("input", update);
+$("reset").onclick = () => { text.value = SAMPLE };
+update();
+</script>
+</html>

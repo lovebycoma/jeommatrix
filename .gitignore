@@ -1,0 +1,6 @@
+.venv/
+.ruff_cache/
+__pycache__/
+
+# scripts/build.py 가 만든다
+fonts/
