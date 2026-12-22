@@ -1,132 +1,91 @@
-> [!WARNING]
-> JeomMatrix is a personal vibe-coded project, and updates may stop at any time. [Sponsoring](https://litt.ly/itsinhachae) helps keep it going and growing.
-
 <div align="center">
 
-**English** | [한국어](README.ko.md) | [日本語](README.ja.md)
+**한국어** | [English](README.en.md)
 
 # JeomMatrix
 
-DotMatrix, with Hangul struck dot by dot.
+한글을 도트 매트릭스 프린터로 프린트하면 이런 느낌 아닐까?
 
 </div>
 
 &nbsp;
 
-**JeomMatrix** adds Hangul to [DotMatrix](https://github.com/Gissio/font_DotMatrix), a programming font drawn on the grid of the 9-pin print head of the Epson FX-80. The Hangul comes from the pixel font [Mona](https://github.com/MonadABXY/mona-font): each of its pixels becomes one DotMatrix dot, so Korean and English look as if they came out of the same printer. *Jeom* (점) is Korean for dot.
+**JeomMatrix**는 [DotMatrix](https://github.com/Gissio/font_DotMatrix)에 한글을 더한 폰트입니다. DotMatrix는 도트 프린터 Epson FX-80의 9핀 헤드 격자에 맞춰 그린 코딩 폰트입니다. 한글은 픽셀 폰트 [모나](https://github.com/MonadABXY/mona-font)에서 가져와 픽셀 하나를 DotMatrix의 점 하나로 옮겼습니다. 그래서 한글과 영문이 같은 프린터에서 나온 것처럼 보입니다. 이름의 Jeom은 '점'입니다.
 
-| Family | What it is for | Example |
+| 폰트 | 쓰는 곳 | 예시 |
 | --- | --- | --- |
-| **JeomMatrix Mono** | Terminals, and code without ligatures. | `안녕하세요, Hello 0123` |
-| **JeomMatrix Code** | Code with programming ligatures. | `(값) => 값 !== null` |
+| **JeomMatrix Mono** | 터미널, 합자 없는 코드 | `안녕하세요, Hello 0123` |
+| **JeomMatrix Code** | 프로그래밍 합자를 쓰는 코드 | `(값) => 값 !== null` |
 
-Only Hangul is added. Every other character is DotMatrix as it was, down to the last dot.
+더한 것은 한글뿐입니다. 나머지 글자는 점 하나까지 DotMatrix 그대로입니다.
 
-## Contents
+## 목차
 
-- [Why JeomMatrix for code](#why-jeommatrix-for-code)
-- [What to expect](#what-to-expect)
-- [Setting up](#setting-up)
-- [The fonts](#the-fonts)
-- [Features](#features)
-- [How the Hangul is made](#how-the-hangul-is-made)
-- [Build](#build)
-- [Designers](#designers)
-- [License](#license)
+- [특징](#특징)
+- [미리 알아 둘 것](#미리-알아-둘-것)
+- [설치와 설정](#설치와-설정)
+- [폰트 구성](#폰트-구성)
+- [기능](#기능)
+- [한글을 만든 방법](#한글을-만든-방법)
+- [직접 빌드하기](#직접-빌드하기)
+- [크레딧](#크레딧)
+- [라이선스](#라이선스)
 
-## Why JeomMatrix for code
+## 특징
 
-- **The columns line up.** A Hangul syllable is exactly two Latin cells wide, so tables, comments and terminal programs stay in their columns.
-- **The same dots.** Hangul is struck with the same dot, on the same grid and with the same wobble as the Latin letters.
-- **Diagonals like the printer's.** The strokes of ㅅ, ㅈ and ㄱ step by half a dot, the way DotMatrix draws A and V, instead of the stairs of a pixel font.
-- **Ligatures next to Hangul.** Operators such as `=>` and `!==` still join when Hangul is right beside them, which many programs otherwise turn off.
-- **Everything DotMatrix has.** The dotted zero, the italic, box drawing, Braille and Powerline symbols are all there. See the [DotMatrix README](https://github.com/Gissio/font_DotMatrix#readme).
+- **줄이 맞습니다.** 한글 한 글자가 정확히 영문 두 칸이라 표, 주석, 터미널 프로그램의 줄이 어긋나지 않습니다.
+- **점이 같습니다.** 한글도 영문과 같은 점을 같은 격자에, 같은 정도로 흔들리게 찍었습니다.
+- **대각선이 프린터답습니다.** ㅅ, ㅈ, ㄱ의 획은 픽셀 폰트처럼 계단이 지지 않고, DotMatrix의 A와 V처럼 반 점씩 내려갑니다.
+- **한글 옆에서도 합자가 됩니다.** 많은 프로그램이 한글 옆에서는 합자를 끄지만, `=>`나 `!==`는 한글과 붙어 있어도 이어집니다.
+- **DotMatrix의 기능을 그대로 씁니다.** 점 찍힌 0, 이탤릭, 상자 그리기 문자, 점자, Powerline 기호가 모두 들어 있습니다. 자세한 내용은 [DotMatrix README](https://github.com/Gissio/font_DotMatrix#readme)에 있습니다.
 
-## What to expect
+## 미리 알아 둘 것
 
-Some honest notes before you install it.
+한글은 대부분 가로세로 9점 안에 그립니다. 획이 많은 글자에는 좁은 공간이라 활, 렬, 를 같은 글자는 빽빽해 보입니다. Bold나 작은 크기에서는 더 그렇습니다. 읽기 어려우면 글자 크기를 조금 키워 보세요.
 
-Most Hangul is drawn in 9 × 9 dots. That is little room for a syllable with many strokes, so ones such as 활, 렬 and 를 look dense, more so in Bold and at small sizes. If they are hard to read, make the text a little larger first.
+- 롲과 롳처럼 드문 글자 21쌍은 똑같이 보입니다. 일상에서 쓰는 KS X 1001 완성형 2,350자 안에는 이런 글자가 없습니다.
+- 한자, 가나, 전각 문장부호는 없습니다. 이런 글자는 시스템의 다른 폰트로 표시됩니다.
+- 한글은 9줄, 영문 대문자는 7줄 높이입니다. 한글이 위아래로 한 줄씩 더 큽니다.
+- DotMatrix의 기본 폭만 있습니다. 좁거나 넓은 폭과 DotMatrix Sans는 없습니다.
 
-- 21 pairs of rare syllables, such as 롲 and 롳, look exactly the same. None of them is among the 2,350 syllables of KS X 1001, the ones in everyday use.
-- Hanja, kana and fullwidth punctuation are not included. Your system fills them in from another font.
-- Hangul is nine rows high and the capitals are seven, so it stands one row above and one below them.
-- JeomMatrix has the standard width of DotMatrix only. The condensed and expanded widths and DotMatrix Sans are not included.
+이상하게 보이는 글자가 있으면 글자와 스타일을 적어 [이슈](https://github.com/lovebycoma/jeommatrix/issues)로 알려 주세요. 글자 모양을 규칙으로 다듬기 때문에, 하나를 고치면 비슷한 글자가 함께 고쳐지는 경우가 많습니다.
 
-If a syllable looks wrong, please [open an issue](https://github.com/lovebycoma/jeommatrix/issues) with the syllable and the style. The shapes come from rules, so fixing one usually fixes many like it.
+## 설치와 설정
 
-## Setting up
+[Releases](https://github.com/lovebycoma/jeommatrix/releases)에서 `JeomMatrix.zip`을 받으세요. 데스크톱용 `ttf`(TrueType)와 `otf`(CFF), 웹용 `webfonts`(`.woff2`)가 들어 있습니다. TTF와 OTF는 모양과 이름이 같으니 **둘 중 하나만 설치하세요.** 잘 모르겠으면 `ttf`를 고르면 됩니다.
 
-Download `JeomMatrix.zip` from [Releases](https://github.com/lovebycoma/jeommatrix/releases). It holds `ttf` (TrueType outlines) and `otf` (CFF outlines) for desktop applications, and `webfonts` (`.woff2`) for the web. The TTF and OTF fonts look the same and share their names, so **install only one of the two**. If you are not sure, take `ttf`.
+그다음 합자를 쓰려면 **JeomMatrix Code**, 쓰지 않으려면 **JeomMatrix Mono**를 고르세요.
 
-Then pick **JeomMatrix Code** for ligatures, or **JeomMatrix Mono** for none.
+폰트의 줄 높이는 12줄, 약 1.2em입니다. 한글이 많은 글이 답답해 보이면 1.4 정도로 늘려 보세요.
 
-**VS Code** (`settings.json`). VS Code turns ligatures off unless you turn them on:
+## 폰트 구성
 
-```json
-{
-  "editor.fontFamily": "'JeomMatrix Code', monospace",
-  "editor.fontLigatures": true,
-  "terminal.integrated.fontFamily": "JeomMatrix Mono"
-}
-```
+두 폰트 모두 Regular, Bold, Italic, Bold Italic이 있어 모두 8개입니다.
 
-**JetBrains IDEs**: Settings → Editor → Font: choose JeomMatrix Code and check *Enable ligatures*.
-
-**Terminals**:
-
-| Terminal | Setting |
-| --- | --- |
-| Windows Terminal | `"font": { "face": "JeomMatrix Mono" }` in the profile |
-| Kitty | `font_family JeomMatrix Mono` |
-| Alacritty | `normal = { family = "JeomMatrix Mono" }` under `[font]` |
-| WezTerm | `config.font = wezterm.font("JeomMatrix Code")` |
-| Ghostty | `font-family = JeomMatrix Code` |
-
-**The web**: each style is a font of its own:
-
-```css
-@font-face {
-  font-family: "JeomMatrix Code";
-  src: url("fonts/webfonts/JeomMatrixCode-Regular.woff2") format("woff2");
-}
-
-code {
-  font-family: "JeomMatrix Code", monospace;
-  line-height: normal;
-}
-```
-
-The line height of the fonts is 12 rows, about 1.2 em. If Korean text feels tight, try 1.4.
-
-## The fonts
-
-Both families come in Regular, Bold, Italic and Bold Italic: 8 fonts in all.
-
-| | Latin | Hangul |
+| | 영문 | 한글 |
 | --- | --- | --- |
-| Cell | 6 dots (0.6 em) | 12 dots, two Latin cells |
-| Drawn width | usually 5 dots | mostly 8 or 9 dots |
-| Height | capitals 7 rows | 9 rows |
+| 한 칸 | 6점 (0.6em) | 12점, 영문 두 칸 |
+| 글자 폭 | 보통 5점 | 대부분 8~9점 |
+| 높이 | 대문자 7줄 | 9줄 |
 
-**Bold** is the printer's double strike: the second strike is half a row lower. **Italic** slants by half a dot every two rows, for Hangul as for the Latin letters.
+**Bold**는 프린터의 이중 인쇄처럼 반 줄 아래에 한 번 더 찍습니다. **Italic**은 한글도 영문처럼 두 줄마다 반 점씩 기울어집니다.
 
-## Features
+## 기능
 
-- **16,140 characters**: the 4,917 of DotMatrix, all 11,172 modern Hangul syllables, and 51 compatibility jamo (ㄱ to ㅣ).
-- **Programming ligatures** (JeomMatrix Code): `->`, `=>`, `!=`, `===`, `<=`, `::`, `|>` and more. Each glyph stays in its cells.
-- **Slashed zero**: the zero is dotted; the `zero` feature slashes it.
-- **Small caps**: the `smcp` and `c2sc` features, for Latin and Cyrillic.
-- **Dot jitter**: Hangul dots wobble as much as the measured dots of DotMatrix.
+- **16,140자**: DotMatrix의 4,917자에 현대 한글 음절 11,172자 전부와 호환 자모 51자(ㄱ~ㅣ)를 더했습니다.
+- **프로그래밍 합자** (JeomMatrix Code): `->`, `=>`, `!=`, `===`, `<=`, `::`, `|>` 등을 이어 그립니다. 합자가 되어도 칸 수는 그대로입니다.
+- **빗금 0**: 기본은 점 찍힌 0이고, `zero` 기능을 켜면 빗금 0이 됩니다.
+- **작은 대문자**: `smcp`, `c2sc` 기능으로 쓰며 라틴 문자와 키릴 문자에 적용됩니다.
+- **점 흔들림**: DotMatrix의 점이 흔들리는 정도를 재서 한글에도 똑같이 적용했습니다.
 
-## How the Hangul is made
+## 한글을 만든 방법
 
-1. **Pixels to dots.** Every pixel of a Mona S 10 syllable becomes one DotMatrix dot, centered in two Latin cells and on the height of the capitals.
-2. **Half-dot diagonals.** A pixel font draws a diagonal as stairs, two rows down and one dot across. JeomMatrix moves the dots in between by half a dot, and splits the top of ㅅ in two like the top of the DotMatrix A.
-3. **Strokes kept apart.** Vowel stems stay straight, and strokes that were apart in Mona are never moved close enough to touch.
+1. **픽셀을 점으로.** 모나S 10의 픽셀 하나를 DotMatrix의 점 하나로 옮기고, 영문 두 칸의 가운데와 대문자 높이의 가운데에 맞춥니다.
+2. **대각선은 반 점씩.** 픽셀 폰트의 대각선은 두 줄 내려갈 때 한 점씩 꺾이는 계단입니다. 그 사이의 점을 반 점씩 옮기고, ㅅ의 꼭대기는 DotMatrix의 A처럼 둘로 가릅니다.
+3. **획은 떨어진 채로.** 모음의 기둥은 곧게 두고, 모나에서 떨어져 있던 획은 서로 붙지 않게 합니다.
 
 ```
-Mona S 10     JeomMatrix    DotMatrix A
+모나S 10      JeomMatrix    DotMatrix A
 
 ....O....     ....O....     ...O.O...
 ....O....     ...O.O...     ..O...O..
@@ -136,11 +95,11 @@ O.......O     O.......O     O.O.O.O.O
 O.......O     O.......O     O.......O
 ```
 
-Pretendard, larger and smaller sizes of Mona, and [Galmuri](https://github.com/quiple/galmuri) were tried on the way. Mona S 10 was the best balance of size and legibility.
+만드는 동안 Pretendard, 모나의 다른 크기, 갈무리로도 시험해 보았고, 크기와 읽기 쉬움의 균형이 가장 좋은 모나S 10을 골랐습니다.
 
-## Build
+## 직접 빌드하기
 
-To build the fonts from source, you need Python 3.10+:
+Python 3.10 이상이 필요합니다.
 
 ```bash
 python3 -m venv .venv
@@ -149,16 +108,15 @@ python3 -m venv .venv
 .venv/bin/python scripts/check.py
 ```
 
-It takes about half a minute, and the fonts are placed in `fonts/`. `check.py` makes sure that no DotMatrix glyph has changed and that the three formats match. Open `test.html` in a browser to type with the fonts you built.
+## 크레딧
 
-## Designers
+- **[Stefan Schmidt](https://www.stefanschmidtart.com/)**: 원본 폰트 DotMatrix를 만들었습니다.
+- **[Monad ABXY](https://monadabxy.com)**: 한글의 바탕이 된 모나를 만들었습니다.
 
-- **[Stefan Schmidt](https://www.stefanschmidtart.com/)** drew DotMatrix, the original font.
-- **[Monad ABXY](https://monadabxy.com)** drew Mona, the source of the Hangul.
-- **Inha Chae** adapted the Hangul to the dots of DotMatrix.
+JeomMatrix는 DotMatrix나 모나의 제작자와 관계없는 별도 프로젝트입니다.
 
-JeomMatrix is not affiliated with the makers of DotMatrix or Mona. Please report problems with the Hangul here, not to them.
+멋진 폰트를 만들어주신 모든 분들께 감사드립니다.
 
-## License
+## 라이선스
 
-This project is licensed under the **SIL Open Font License, Version 1.1**, like DotMatrix and Mona. See [OFL.txt](OFL.txt) for the full text, and [openfontlicense.org](https://openfontlicense.org) for the FAQ.
+DotMatrix, 모나와 마찬가지로 **SIL Open Font License 1.1**을 따릅니다. 전문은 [OFL.txt](OFL.txt)에, 자주 묻는 질문은 [openfontlicense.org](https://openfontlicense.org)에 있습니다.
