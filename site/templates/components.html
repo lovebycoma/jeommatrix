@@ -1,0 +1,26 @@
+{# Three letters as dots, for the section on how the Hangul is made. #}
+{% component strokes(before, after, latin) %}
+<div class="strokes">
+<figure><pre role="img" aria-label="{{ before }}">
+····●····
+····●····
+··●···●··
+··●···●··
+●·······●
+●·······●</pre><figcaption>{{ before }}</figcaption></figure>
+<figure><pre role="img" aria-label="{{ after }}">
+····●····
+···●·●···
+··●···●··
+·●·····●·
+●·······●
+●·······●</pre><figcaption>{{ after }}</figcaption></figure>
+<figure><pre role="img" aria-label="{{ latin }}">
+···●·●···
+··●···●··
+·●·····●·
+●·······●
+●·●·●·●·●
+●·······●</pre><figcaption>{{ latin }}</figcaption></figure>
+</div>
+{% endcomponent strokes %}

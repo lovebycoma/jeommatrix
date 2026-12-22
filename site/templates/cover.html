@@ -1,0 +1,94 @@
+{# Development only: covers and social images, made of the same type and filters.
+   Options go in the address: ?lang=ko&theme=light&w=1200&h=630&dot=4 #}
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Cover maker | JeomMatrix</title>
+  <link rel="stylesheet" href="{{ get_url(path="fonts/jeommatrix-code-dynamic-subset.css", cachebust=true) }}">
+  <link rel="stylesheet" href="{{ get_url(path="style.css", cachebust=true) }}">
+  <style>
+    body { padding: 0; }
+    form, .help { padding: 1rem 1rem 0; }
+    form { display: flex; flex-wrap: wrap; gap: 0 3ch; }
+    input, select { width: 9ch; border: 0; background: var(--paper); color: inherit; }
+    #cover {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      width: var(--w);
+      height: var(--h);
+      padding: 6%;
+      overflow: hidden;
+      font-size: calc(var(--dot) * 2048 / 204);
+      line-height: calc(var(--dot) * 16);
+    }
+    #cover p { max-width: none; }
+  </style>
+</head>
+<body>
+  {% include "partials/filters.html" %}
+  <div id="cover">
+    <h1 contenteditable="plaintext-only" spellcheck="false">JeomMatrix</h1>
+    <p contenteditable="plaintext-only" spellcheck="false"></p>
+  </div>
+
+  <form>
+    <label>Preset
+      <select name="preset">
+        <option value="1200x630">Social</option>
+        <option value="1280x640">GitHub</option>
+        <option value="1920x1080">Wide</option>
+        <option value="1080x1080">Square</option>
+        <option value="1080x1920">Story</option>
+      </select>
+    </label>
+    <label>Width <input name="w" type="number" min="200" max="4000"></label>
+    <label>Height <input name="h" type="number" min="200" max="4000"></label>
+    <label>Dot <input name="dot" type="number" min="1" max="20" step="0.5"></label>
+    <label>Theme <select name="theme"><option>light</option><option>dark</option></select></label>
+    <label>Language <select name="lang"><option>ko</option><option>en</option></select></label>
+  </form>
+  <p class="help">Click the text to edit it. To save an image, run cover.sh with the same options.</p>
+
+  <script>
+    const TAGLINES = {
+      {% for language in config.extra.languages %}
+      {% set home = get_section(path=language.code ~ "/_index.md") %}
+      {{ language.code }}: {{ home.extra.tagline | json_encode | safe }},
+      {% endfor %}
+    };
+    const form = document.querySelector("form");
+    const cover = document.getElementById("cover");
+    const options = { w: 1200, h: 630, dot: 4, theme: "light", lang: "ko", ...Object.fromEntries(new URLSearchParams(location.search)) };
+
+    function draw() {
+      document.documentElement.dataset.theme = form.theme.value;
+      document.documentElement.lang = form.lang.value;
+      cover.style.setProperty("--w", `${form.w.value}px`);
+      cover.style.setProperty("--h", `${form.h.value}px`);
+      cover.style.setProperty("--dot", `${form.dot.value}px`);
+    }
+
+    function setTagline() {
+      cover.querySelector("p").textContent = TAGLINES[form.lang.value];
+    }
+
+    for (const [name, value] of Object.entries(options)) {
+      if (form[name]) form[name].value = value;
+    }
+    form.preset.value = `${options.w}x${options.h}`;
+
+    form.addEventListener("input", ({ target }) => {
+      if (target === form.preset) [form.w.value, form.h.value] = target.value.split("x");
+      if (target === form.lang) setTagline();
+      draw();
+    });
+
+    setTagline();
+    draw();
+  </script>
+</body>
+</html>

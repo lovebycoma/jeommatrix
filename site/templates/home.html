@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block main %}
+{% set x = section.extra %}
+<section class="hero" aria-labelledby="title">
+  <h1 id="title">JeomMatrix</h1>
+  <p class="tagline">{{ x.tagline }}</p>
+  <p>{{ x.intro }}</p>
+  <ul class="actions" role="list">
+    <li><a href="{{ config.extra.download }}"><span aria-hidden="true">↓ </span>{{ x.download }}</a></li>
+    <li><a href="{{ config.extra.repository }}"><span aria-hidden="true">→ </span>{{ x.source }}</a></li>
+  </ul>
+</section>
+
+{% include "partials/editor.html" %}
+
+<section aria-labelledby="styles">
+  <h2 id="styles">{{ x.styles.title }}</h2>
+  <ul class="styles" role="list">
+    <li>{{ x.styles.sample }} Regular</li>
+    <li class="bold">{{ x.styles.sample }} Bold</li>
+    <li class="italic">{{ x.styles.sample }} Italic</li>
+    <li class="bold italic">{{ x.styles.sample }} Bold Italic</li>
+  </ul>
+</section>
+
+<div class="prose">
+  {{ section.content | safe }}
+</div>
+
+<section aria-labelledby="faq">
+  <h2 id="faq">{{ x.faq.title }}</h2>
+  {% for item in x.faq.items %}
+  <h3>{{ item.question }}</h3>
+  <p>{{ item.answer }}</p>
+  {% endfor %}
+</section>
+{% endblock %}

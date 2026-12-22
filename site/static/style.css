@@ -1,0 +1,351 @@
+/* Everything is text in one font and one size, like the output of a dot matrix
+   printer. --dot is the pitch of the dots, and an em is 2048 / 204 of them. */
+
+:root {
+  --dot: 0.125rem; /* 2px */
+  --size: calc(var(--dot) * 2048 / 204);
+  --line: calc(var(--dot) * 16);
+  --measure: 64ch; /* 64 Latin or 32 Hangul letters */
+
+  color-scheme: light;
+  --paper: #f4f4f2;
+  --ink: #17171c;
+  --filter: url("#ink");
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #07080b;
+  --ink: #f4f8ff;
+  --filter: url("#lcd");
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --dot: 0.1875rem; /* 3px */
+  }
+}
+
+/* Base */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font: inherit;
+}
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+  scroll-padding-top: var(--line);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  padding: var(--line);
+  font: 400 var(--size) / var(--line) "JeomMatrix Code", monospace;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+/* Paint all text through the SVG filter of the theme. */
+.bar,
+.tools,
+.skip,
+h1,
+h2,
+h3,
+p,
+li,
+label,
+textarea,
+table,
+pre,
+figcaption {
+  filter: var(--filter);
+}
+
+.bar li {
+  filter: none;
+}
+
+/* Specks in the ink. They have the color of the page, so only the text shows them. */
+[data-theme="light"] body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: url("/specks.svg");
+  mix-blend-mode: lighten;
+}
+
+.filters {
+  position: absolute;
+}
+
+/* Text: hierarchy comes from weight and empty lines, never from size. */
+
+h1,
+h2,
+h3,
+strong,
+th,
+.bold {
+  font-weight: 700;
+}
+
+em,
+.italic {
+  font-style: italic;
+}
+
+h2 {
+  margin-block: calc(var(--line) * 3) var(--line);
+}
+
+h3,
+p + p,
+.prose ul + p,
+.prose pre,
+.strokes {
+  margin-top: var(--line);
+}
+
+.prose pre + p {
+  margin-top: var(--line);
+}
+
+p,
+ul,
+ol,
+table,
+label,
+h3 {
+  max-width: var(--measure);
+}
+
+ul {
+  list-style: none;
+}
+
+ol {
+  padding-left: 3ch;
+}
+
+.prose ul {
+  padding-left: 2ch;
+  list-style: "- ";
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: var(--dot);
+  text-underline-offset: calc(var(--dot) * 2);
+}
+
+.prose pre {
+  max-width: 100%;
+  white-space: pre-wrap;
+}
+
+table {
+  border-spacing: 0;
+}
+
+th,
+td {
+  padding-right: 3ch;
+  text-align: start;
+  vertical-align: top;
+}
+
+th:last-child,
+td:last-child {
+  padding-right: 0;
+}
+
+@media (min-width: 48rem) {
+  td:first-child {
+    white-space: nowrap;
+  }
+}
+
+/* Interaction: inverted text instead of boxes. */
+
+::selection,
+a:hover,
+a:focus-visible,
+button:hover,
+button:focus-visible,
+button[aria-pressed="true"],
+[aria-current="page"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+a:focus-visible,
+button:focus-visible,
+textarea:focus-visible {
+  outline: var(--dot) solid var(--ink);
+  outline-offset: var(--dot);
+}
+
+button {
+  padding-inline: 1ch;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+html:not(.js) .needs-js {
+  display: none;
+}
+
+.skip {
+  position: absolute;
+  top: -10rem;
+}
+
+.skip:focus {
+  top: 0;
+}
+
+/* Top bar */
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  /* The text of the links, not their padding, lines up with the page. */
+  margin: 0 -1ch calc(var(--line) * 2);
+}
+
+.bar ul {
+  display: flex;
+}
+
+.bar a {
+  display: block;
+  padding-inline: 1ch;
+  text-decoration: none;
+}
+
+/* Both labels share one cell, so the button keeps its width. */
+#theme {
+  display: grid;
+  text-align: end;
+}
+
+#theme > span {
+  grid-area: 1 / 1;
+}
+
+[data-theme="light"] .to-light,
+[data-theme="dark"] .to-dark {
+  visibility: hidden;
+}
+
+/* Sections */
+
+main {
+  outline: 0;
+}
+
+.actions {
+  margin-top: var(--line);
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  margin-left: -1ch;
+}
+
+.editor label {
+  display: block;
+  margin-block: var(--line);
+}
+
+textarea {
+  display: block;
+  width: 100%;
+  field-sizing: content;
+  resize: none;
+  overflow: hidden;
+  border: 0;
+  background: none;
+  color: inherit;
+  caret-color: currentColor;
+  font-variant-ligatures: none;
+}
+
+textarea.ligatures {
+  font-variant-ligatures: normal;
+}
+
+.zero {
+  font-feature-settings: "zero";
+}
+
+.strokes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--line) 6ch;
+}
+
+.strokes pre {
+  margin: 0 0 calc(var(--dot) * 6);
+  line-height: 1ch; /* square, like the grid of the printer */
+}
+
+footer {
+  margin-top: calc(var(--line) * 3);
+}
+
+/* Plain text for readers who ask for it, and for real paper. */
+
+@media (prefers-contrast: more), (forced-colors: active), print {
+  :root,
+  [data-theme="dark"] {
+    --filter: none;
+  }
+
+  body::after {
+    display: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --paper: #fff;
+    --ink: #000;
+  }
+
+  [data-theme="dark"] {
+    --paper: #000;
+    --ink: #fff;
+  }
+}
+
+@media (forced-colors: active) {
+  button[aria-pressed="true"],
+  [aria-current="page"] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}
+
+@media print {
+  .bar,
+  .editor,
+  .skip {
+    display: none;
+  }
+}

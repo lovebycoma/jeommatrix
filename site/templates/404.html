@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>404 | JeomMatrix</title>
+  <link rel="stylesheet" href="{{ get_url(path="fonts/jeommatrix-code-dynamic-subset.css", cachebust=true) }}">
+  <link rel="stylesheet" href="{{ get_url(path="style.css", cachebust=true) }}">
+  <script src="{{ get_url(path="theme.js", cachebust=true) }}"></script>
+</head>
+<body>
+  {% include "partials/filters.html" %}
+  <main>
+    <section class="hero">
+      <h1>404</h1>
+      <p><a href="{{ get_url(path="en/", trailing_slash=true) }}">Page not found. Go to the start.</a></p>
+      <p lang="ko"><a href="{{ get_url(path="ko/", trailing_slash=true) }}">없는 페이지입니다. 처음으로 가기.</a></p>
+    </section>
+  </main>
+</body>
+</html>

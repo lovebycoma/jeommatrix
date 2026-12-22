@@ -1,0 +1,26 @@
+{# The home page: sends the reader to the page in their language. #}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ section.title }}</title>
+  <meta name="description" content="{{ section.description }}">
+  {% for language in config.extra.languages %}
+  <link rel="alternate" hreflang="{{ language.code }}" href="{{ get_url(path=language.code ~ "/", trailing_slash=true) }}">
+  {% endfor %}
+  <link rel="alternate" hreflang="x-default" href="{{ config.base_url }}/">
+  <script src="{{ get_url(path="redirect.js", cachebust=true) }}"></script>
+  <noscript><meta http-equiv="refresh" content="0; url={{ get_url(path="en/", trailing_slash=true) }}"></noscript>
+</head>
+<body>
+  <main>
+    <h1>JeomMatrix</h1>
+    <ul>
+      {% for language in config.extra.languages %}
+      <li><a href="{{ get_url(path=language.code ~ "/", trailing_slash=true) }}" lang="{{ language.code }}" hreflang="{{ language.code }}">{{ language.name }}</a></li>
+      {% endfor %}
+    </ul>
+  </main>
+</body>
+</html>

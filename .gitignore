@@ -6,3 +6,6 @@ __pycache__/
 fonts/
 
 dist/
+
+# Made by zola build
+site/public/

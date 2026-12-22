@@ -1,0 +1,51 @@
+{# The page shell. `lang` is the language of the page, `t` its UI texts. #}
+{% set lang = section.extra.lang %}
+{% set t = section.extra.ui %}
+<!doctype html>
+<html lang="{{ lang }}" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {% include "partials/seo.html" %}
+
+  {% set fonts = load_data(path="static/fonts/preload.json") %}
+  {% for file in fonts.preload %}
+  <link rel="preload" href="{{ get_url(path="fonts/dynamic-subset/" ~ file) }}" as="font" type="font/woff2" crossorigin>
+  {% endfor %}
+  <link rel="stylesheet" href="{{ get_url(path="fonts/jeommatrix-code-dynamic-subset.css", cachebust=true) }}">
+  <link rel="stylesheet" href="{{ get_url(path="style.css", cachebust=true) }}">
+  <link rel="icon" href="{{ get_url(path="icon.svg") }}" type="image/svg+xml">
+
+  {# Blocking on purpose: it sets the theme before the first paint. #}
+  <script src="{{ get_url(path="theme.js", cachebust=true) }}"></script>
+  <script src="{{ get_url(path="editor.js", cachebust=true) }}" defer></script>
+</head>
+<body>
+  {% include "partials/filters.html" %}
+  <a class="skip" href="#main">{{ t.skip }}</a>
+
+  <header class="bar">
+    <nav aria-label="{{ t.languages }}">
+      <ul>
+        {% for language in config.extra.languages %}
+        <li><a href="{{ get_url(path=language.code ~ "/", trailing_slash=true) }}" lang="{{ language.code }}" hreflang="{{ language.code }}"{% if language.code == lang %} aria-current="page"{% endif %}>{{ language.name }}</a></li>
+        {% endfor %}
+      </ul>
+    </nav>
+    {# Shows the theme it switches to. #}
+    <button type="button" id="theme" class="needs-js">
+      <span class="to-dark"><span aria-hidden="true">☾ </span>{{ t.dark }}</span>
+      <span class="to-light"><span aria-hidden="true">☀ </span>{{ t.light }}</span>
+    </button>
+  </header>
+
+  <main id="main" tabindex="-1">
+    {% block main %}{% endblock %}
+  </main>
+
+  <footer>
+    <p>JeomMatrix {{ config.extra.version }}, <a href="{{ config.extra.license }}" rel="license">SIL Open Font License 1.1</a></p>
+    <p><a href="{{ config.extra.repository }}">{{ config.extra.repository | replace(from="https://", to="") }}</a></p>
+  </footer>
+</body>
+</html>

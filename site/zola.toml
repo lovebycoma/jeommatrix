@@ -1,0 +1,26 @@
+base_url = "https://jeommatrix.lovebycoma.com"
+title = "JeomMatrix"
+default_language = "en"
+minify_html = false
+generate_feeds = false
+build_search_index = false
+
+[markdown]
+external_links_external = true
+
+[extra]
+repository = "https://github.com/lovebycoma/jeommatrix"
+download = "https://github.com/lovebycoma/jeommatrix/releases/latest"
+license = "https://openfontlicense.org"
+version = "1.000"
+
+# To add a language, add it here and write content/<code>/_index.md.
+[[extra.languages]]
+code = "ko"
+name = "한국어"
+locale = "ko_KR"
+
+[[extra.languages]]
+code = "en"
+name = "English"
+locale = "en_US"
