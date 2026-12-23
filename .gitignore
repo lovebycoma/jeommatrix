@@ -9,3 +9,6 @@ dist/
 
 # Made by zola build
 site/public/
+
+# Made by wrangler
+.wrangler/

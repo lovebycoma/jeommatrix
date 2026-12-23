@@ -19,7 +19,7 @@ zola serve --drafts   # adds the cover maker at /cover/
 | `static/language.js` | Changes the language without loading a page |
 | `static/scene.js` | The 3D view of the page |
 | `static/renderer.js`, `static/shaders.js` | Its WebGL: paper (light), CRT (dark) and the camera |
-| `static/_headers` | Security and cache headers for Cloudflare Pages |
+| `static/_headers` | Security and cache headers for Cloudflare |
 | `static/fonts` | Copied from the build by `sync-fonts.sh` |
 
 To add a language, add it to `zola.toml` and write `content/<code>/_index.md`.
@@ -53,14 +53,18 @@ The address of the page keeps the options, and `cover.sh` takes the same ones, o
 ./cover.sh --social   # static/og/*.png, the images for shared links
 ```
 
-## Cloudflare Pages
+## Cloudflare Workers
+
+The site is deployed as static assets of a Worker, set up in `wrangler.jsonc`. In the dashboard, connect the repository with:
 
 | Setting | Value |
 | --- | --- |
+| Production branch | `main` |
 | Root directory | `site` |
 | Build command | `./build.sh` |
-| Output directory | `public` |
-| Environment variable | `ZOLA_VERSION` = `0.23.6` |
-| Custom domain | `jeommatrix.lovebycoma.com` |
+| Deploy command | `npx wrangler deploy` |
+| Builds for non-production branches | off |
 
-`build.sh` takes the fonts from the latest release on GitHub, because they are not in the repository. So there must be a release first, and after a new one the site has to be deployed again. It also gives previews their own address, or the browser would block their files.
+The domain, `jeommatrix.lovebycoma.com`, comes from `wrangler.jsonc`. Other addresses would not work, because the pages name their files in full.
+
+`build.sh` downloads Zola, and takes the fonts from the latest release on GitHub, because they are not in the repository. So there must be a release first, and after a new one the site has to be deployed again.
