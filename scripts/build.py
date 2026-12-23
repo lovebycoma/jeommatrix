@@ -205,10 +205,11 @@ def read_pixels(glyphset, name):
     ]
 
 
-def soften(pixels, hanging=False):
+def soften(pixels, hanging=False, twin=False):
     """Turn (column, row) pixels into (half column, row) dots, with smooth diagonals and round ㅇ.
 
     hanging: the vowel is ㅜ ㅝ ㅞ ㅟ ㅠ, whose stem hangs down.
+    twin: the initial is ㅆ or ㅉ.
     """
     rows = {}
     for c, r in pixels:
@@ -265,6 +266,25 @@ def soften(pixels, hanging=False):
                     for leg in legs:
                         moved[r][leg] = [leg]
 
+    # Narrow ㅆ and ㅉ: the peaks are too close to split, so the outer legs lean in instead,
+    # over the upper half of their height. The middle leg, which both letters share, stays.
+    for r, xs in rows.items() if twin else ():
+        for a in xs:
+            legs, peaks = {a, a + 4, a + 8}, {a + 2, a + 6}
+
+            def apart(q):
+                return legs <= rows.get(q, set()) and not peaks & rows[q]
+
+            # The peaks are two rows high, unlike the legs of a wide ㅆ over the stems of ㅛ.
+            above = rows.get(r + 1, set())
+            if not apart(r) or not peaks <= above & rows.get(r + 2, set()) or legs & above:
+                continue
+            height = 1
+            while apart(r - height):
+                height += 1
+            for q in range(r, r - max(1, height // 2), -1):
+                moved[q][a], moved[q][a + 8] = [a + 1], [a + 7]
+
     # Large ㅇ: round the corners like the digit 0.
     for top, xs in rows.items():
         for a, b in {run(top, x) for x in xs}:
@@ -309,6 +329,7 @@ def read_hangul():
         cp: soften(
             read_pixels(glyphset, cmap[cp]),
             hanging=cp in SYLLABLES and (cp - SYLLABLES[0]) // 28 % 21 in range(13, 18),
+            twin=cp in SYLLABLES and (cp - SYLLABLES[0]) // 588 in (10, 13),
         )
         for cp in (*JAMO, *SYLLABLES)
     }
