@@ -18,9 +18,11 @@ version = "1.000"
 [[extra.languages]]
 code = "ko"
 name = "한국어"
+short = "한" # on narrow screens
 locale = "ko_KR"
 
 [[extra.languages]]
 code = "en"
 name = "English"
+short = "En"
 locale = "en_US"

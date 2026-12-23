@@ -14,6 +14,7 @@ source = "GitHub"
 skip = "Skip to content"
 languages = "Language"
 dark = "Dark mode"
+scene = "WebGL view"
 
 [extra.editor]
 title = "Try it"

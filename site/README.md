@@ -16,6 +16,9 @@ zola serve --drafts   # adds the cover maker at /cover/
 | `templates` | HTML; `partials/filters.html` holds the SVG filter for the ink |
 | `static/style.css` | Styles, light (ink) and dark (glow) |
 | `static/*.js` | Theme, type tester, language redirect |
+| `static/language.js` | Changes the language without loading a page |
+| `static/scene.js` | The 3D view of the page |
+| `static/renderer.js`, `static/shaders.js` | Its WebGL: paper (light), CRT (dark) and the camera |
 | `static/_headers` | Security and cache headers for Cloudflare Pages |
 | `static/fonts` | Copied from the build by `sync-fonts.sh` |
 
@@ -23,12 +26,27 @@ To add a language, add it to `zola.toml` and write `content/<code>/_index.md`.
 
 After a font change, build the fonts and run `./sync-fonts.sh`.
 
+## The 3D view
+
+The page is painted with WebGL 2 as a sheet of paper taped to the wall of an old Korean office, or as a CRT monitor, seen through a camera: soft and dark at the edges, with split colors, and noise in the light theme. It turns with the mouse: straight from the front in the middle, and at an angle toward the sides. Without a mouse, or with reduced motion, it stays at an angle from the left. When it opens and when the language changes, the texts are printed dot by dot; a click, a key or scrolling finishes that at once. It is drawn only when something changes. The HTML stays on top, transparent and tilted the same way, so links, selection, typing and screen readers work as usual. The `WebGL` button turns it off, and the choice is remembered.
+
+| When | What happens |
+| --- | --- |
+| No JavaScript, WebGL 2 or graphics card; high contrast; print | The flat page |
+| Below 22 frames a second for about a second | The flat page, from then on, unless the reader turns `WebGL` on again |
+
+New styles that draw something other than text, such as borders or images, must also be drawn in `scene.js`.
+
 ## Covers
 
-`/cover/` makes covers in any size, with `dot` as the pitch of the dots in pixels. It is a draft, so it is never deployed.
+`/cover/` makes covers in any size, with `dot` as the pitch of the dots in pixels. It has the same 3D view as the page, but the paper or the CRT fills the picture. Sliders set the angle, zoom, blur, focus, RGB split, vignette, noise and more; `Save PNG` saves the picture. It is a draft, so it is never deployed.
+
+The address of the page keeps the options, and `cover.sh` takes the same ones:
 
 ```bash
 ./cover.sh cover.png "lang=en&theme=dark&w=1920&h=1080"
+./cover.sh cover.png "turn=-20&tilt=10&blur=150&split=200"
+./cover.sh cover.png "webgl=0" # flat
 ./cover.sh --social   # static/og/*.png, the images for shared links
 ```
 

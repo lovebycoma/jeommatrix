@@ -9,9 +9,9 @@ function setTheme(theme) {
 }
 
 // Storage throws when the browser blocks it.
-function savedTheme() {
+function saved(name) {
   try {
-    return localStorage.getItem("theme");
+    return localStorage.getItem(name);
   } catch {
     return null;
   }
@@ -24,7 +24,19 @@ function saveTheme(theme) {
 }
 
 root.classList.add("js");
-setTheme(savedTheme() === "dark" ? "dark" : "light");
+setTheme(saved("theme") === "dark" ? "dark" : "light");
+
+// If the 3D view is likely to start, wait for it with an empty wall or screen. Otherwise the
+// flat page would flash first. scene.js ends the wait, and so does the time limit.
+if (
+  "scene" in root.dataset &&
+  !["off", "slow"].includes(saved("scene")) &&
+  "WebGL2RenderingContext" in window &&
+  !matchMedia("(prefers-contrast: more), (forced-colors: active)").matches
+) {
+  root.classList.add("scene-loading");
+  setTimeout(() => root.classList.remove("scene-loading"), 2500);
+}
 
 document.addEventListener("DOMContentLoaded", () => {
   setTheme(root.dataset.theme); // again, now that the switch exists

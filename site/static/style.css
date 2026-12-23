@@ -54,6 +54,8 @@ html {
 }
 
 body {
+  max-width: calc(var(--measure) + var(--line) * 2);
+  margin-inline: auto;
   padding: var(--line);
   font: 400 1rem / var(--line) "JeomMatrix Code", monospace;
   word-break: keep-all;
@@ -183,6 +185,12 @@ td:last-child {
 
 /* Interaction */
 
+/* A change of language: only the letters fade, since the rest is the same. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.35s;
+}
+
 ::selection {
   background: var(--mark);
   color: var(--mark-text);
@@ -271,13 +279,33 @@ html:not(.js) .needs-js {
   display: flex;
 }
 
+.bar li {
+  display: flex;
+}
+
 .bar a {
   display: block;
   padding-inline: var(--cell);
 }
 
+/* Short names of the languages, so that the bar stays on one line. */
+.narrow {
+  display: none;
+}
+
+@media (max-width: 30rem) {
+  .narrow {
+    display: inline;
+  }
+
+  .wide {
+    display: none;
+  }
+}
+
 /* On the right, also when it wraps on a narrow screen. */
-#theme {
+.switches {
+  display: flex;
   margin-left: auto;
 }
 
@@ -374,16 +402,24 @@ main {
 textarea {
   display: block;
   width: 100%;
-  margin-top: var(--line);
-  field-sizing: content;
+  margin-top: calc(var(--dot) * 6);
+  height: calc(var(--line) * 3); /* always the same, so that typing does not move the page */
   resize: none;
-  overflow: hidden;
+  overflow: hidden auto;
+  scrollbar-width: none;
   border: 0;
   background: none;
   color: inherit;
   caret-color: currentColor;
   outline: 0;
   font-variant-ligatures: none;
+}
+
+/* The sample wraps to 6 lines on a phone. */
+@media (max-width: 34rem) {
+  textarea {
+    height: calc(var(--line) * 6);
+  }
 }
 
 textarea.ligatures {
@@ -407,6 +443,135 @@ textarea.ligatures {
 
 footer {
   margin-top: calc(var(--line) * 3);
+}
+
+/* The 3D view (scene.js): the text is painted on a canvas behind the page, and the
+   page itself is transparent and tilted the same way. Never on real paper. */
+
+.mirror {
+  position: absolute;
+  overflow: hidden;
+  visibility: hidden;
+  white-space: pre-wrap;
+  font-variant-ligatures: none;
+}
+
+.mirror.ligatures {
+  font-variant-ligatures: normal;
+}
+
+@media not print {
+  .in-scene {
+    background: #dcd7c1;
+  }
+
+  .in-scene[data-theme="dark"] {
+    background: #0b0c10;
+  }
+
+  .in-scene[data-theme] {
+    --filter: none;
+    scroll-padding-block: 18vh; /* out of the soft edges */
+  }
+
+  /* Until the first picture is ready: only the color of the wall or the screen. The page
+     is there for screen readers. */
+  .scene-loading {
+    background: #dcd7c1;
+  }
+
+  .scene-loading[data-theme="dark"] {
+    background: #0b0c10;
+  }
+
+  .scene-loading body {
+    opacity: 0;
+  }
+
+  .scene-loading body,
+  .in-scene body {
+    padding-top: calc(var(--line) * 2); /* the first line is the wall above the paper */
+  }
+
+  /* The parts of the page are tilted by scene.js, all around the middle of the window. The
+     body cuts them off, or the length of the page would change with the angle. */
+  .in-scene {
+    overflow: hidden auto;
+  }
+
+  .in-scene body {
+    overflow: clip;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .in-scene body > :is(header, main, footer) {
+    will-change: transform;
+  }
+
+  .in-scene.measuring body > * {
+    transform: none !important;
+  }
+
+  .in-scene body::after {
+    display: none;
+  }
+
+  /* The text cursor and selected text are painted on the canvas too. */
+  .in-scene textarea {
+    caret-color: transparent;
+  }
+
+  .in-scene body ::selection {
+    background: transparent;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    text-shadow: none;
+  }
+
+  .in-scene .skip {
+    -webkit-text-fill-color: currentColor;
+    background: var(--paper);
+  }
+}
+
+.ruler {
+  position: fixed;
+  top: 0;
+  width: 0;
+  height: 100vh;
+  height: 100lvh;
+  visibility: hidden;
+}
+
+.scene-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scene-canvas {
+    animation: appear 0.25s ease-out;
+  }
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
+@media print {
+  .scene-canvas {
+    display: none;
+  }
+
+  body > * {
+    transform: none !important;
+  }
 }
 
 /* Plain text for readers who ask for it, and for real paper. */

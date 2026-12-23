@@ -2,7 +2,7 @@
 {% set lang = section.extra.lang %}
 {% set t = section.extra.ui %}
 <!doctype html>
-<html lang="{{ lang }}" data-theme="light">
+<html lang="{{ lang }}" data-theme="light" data-scene>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -19,6 +19,10 @@
   {# Blocking on purpose: it sets the theme before the first paint. #}
   <script src="{{ get_url(path="theme.js", cachebust=true) }}"></script>
   <script src="{{ get_url(path="editor.js", cachebust=true) }}" defer></script>
+  <link rel="modulepreload" href="{{ get_url(path="shaders.js") }}">
+  <link rel="modulepreload" href="{{ get_url(path="renderer.js") }}">
+  <script src="{{ get_url(path="scene.js", cachebust=true) }}" type="module"></script>
+  <script src="{{ get_url(path="language.js", cachebust=true) }}" type="module"></script>
 </head>
 <body>
   {% include "partials/filters.html" %}
@@ -28,14 +32,17 @@
     <nav aria-label="{{ t.languages }}">
       <ul>
         {% for language in config.extra.languages %}
-        <li><a href="{{ get_url(path=language.code ~ "/", trailing_slash=true) }}" lang="{{ language.code }}" hreflang="{{ language.code }}"{% if language.code == lang %} aria-current="page"{% endif %}>{{ language.name }}</a></li>
+        <li>{% if not loop.first %}<span class="narrow" aria-hidden="true">/</span>{% endif %}<a href="{{ get_url(path=language.code ~ "/", trailing_slash=true) }}" lang="{{ language.code }}" hreflang="{{ language.code }}" aria-label="{{ language.name }}"{% if language.code == lang %} aria-current="page"{% endif %}><span class="wide">{{ language.name }}</span><span class="narrow">{{ language.short }}</span></a></li>
         {% endfor %}
       </ul>
     </nav>
     {# A switch drawn with letters: the knob is on the side of the theme in use. #}
+    <div class="switches">
+    <button type="button" id="scene" aria-pressed="false" aria-label="{{ t.scene }}" title="{{ t.scene }}" hidden><span aria-hidden="true">WebGL</span></button>
     <button type="button" id="theme" class="needs-js" role="switch" aria-checked="false" aria-label="{{ t.dark }}" title="{{ t.dark }}">
       <span aria-hidden="true">☀ <span class="if-light">●──</span><span class="if-dark">──●</span> ☾</span>
     </button>
+    </div>
   </header>
 
   <main id="main" tabindex="-1">

@@ -14,6 +14,7 @@ source = "GitHub"
 skip = "본문으로 건너뛰기"
 languages = "언어"
 dark = "다크 모드"
+scene = "WebGL 화면"
 
 [extra.editor]
 title = "써 보기"
