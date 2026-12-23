@@ -6,6 +6,8 @@
 
 Isn't this how Hangul would look, printed on a dot matrix printer?
 
+<img src="images/title.avif" alt="JeomMatrix and its Korean name, 점매트릭스, glowing on a dark screen" width="100%">
+
 </div>
 
 &nbsp;
@@ -18,6 +20,8 @@ Isn't this how Hangul would look, printed on a dot matrix printer?
 | **JeomMatrix Code** | Code with programming ligatures. | `(값) => 값 !== null` |
 
 Only Hangul is added. Every other character is DotMatrix as it was, down to the last dot.
+
+<img src="images/nostalgia.avif" alt="Korean text printed on paper: I have never even used a dot matrix printer, so why does it feel nostalgic?" width="100%">
 
 ## Contents
 
@@ -32,6 +36,10 @@ Only Hangul is added. Every other character is DotMatrix as it was, down to the 
 - [License](#license)
 
 ## Highlights
+
+<img src="images/bankbook.avif" alt="A Korean bankbook, with Hangul and numbers in straight columns" width="100%">
+
+<img src="images/code.avif" alt="Code with Hangul names, where the ligatures still join" width="100%">
 
 - **The columns line up.** A Hangul syllable is exactly two Latin cells wide, so tables, comments and terminal programs stay in their columns.
 - **The same dots.** Hangul is struck with the same dot, on the same grid and with the same wobble as the Latin letters.

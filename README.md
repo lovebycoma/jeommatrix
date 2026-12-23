@@ -6,6 +6,8 @@
 
 한글을 도트 매트릭스 프린터로 프린트하면 이런 느낌 아닐까?
 
+<img src="images/title.avif" alt="어두운 화면에 JeomMatrix로 쓴 JeomMatrix, 점매트릭스" width="100%">
+
 </div>
 
 &nbsp;
@@ -18,6 +20,8 @@
 | **JeomMatrix Code** | 프로그래밍 합자를 쓰는 코드 | `(값) => 값 !== null` |
 
 더한 것은 한글뿐입니다. 나머지 글자는 점 하나까지 DotMatrix 그대로입니다.
+
+<img src="images/nostalgia.avif" alt="종이에 인쇄한 글: Dot Matrix Printer 써 본 적도 없는데 향수가 느껴지는 이유는 뭘까?" width="100%">
 
 ## 목차
 
@@ -32,6 +36,10 @@
 - [라이선스](#라이선스)
 
 ## 특징
+
+<img src="images/bankbook.avif" alt="영문과 한글의 줄이 맞는 통장 거래 내역" width="100%">
+
+<img src="images/code.avif" alt="한글 옆에서도 합자가 이어지는 코드" width="100%">
 
 - **줄이 맞습니다.** 한글 한 글자가 정확히 영문 두 칸이라 표, 주석, 터미널 프로그램의 줄이 어긋나지 않습니다.
 - **점이 같습니다.** 한글도 영문과 같은 점을 같은 격자에, 같은 정도로 흔들리게 찍었습니다.
