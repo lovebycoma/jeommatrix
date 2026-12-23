@@ -1,12 +1,12 @@
 +++
 title = "JeomMatrix: a dot matrix coding font with Hangul"
-description = "JeomMatrix is a free coding font that looks printed on a dot matrix printer: DotMatrix plus all 11,172 Hangul syllables, two Latin cells wide, with ligatures, italics and web fonts."
+description = "JeomMatrix is a coding font with the letters of a dot matrix printer: DotMatrix plus all 11,172 Hangul syllables, two Latin cells wide, with ligatures, italics and web fonts."
 template = "home.html"
 
 [extra]
 lang = "en"
 tagline = "Isn’t this how Hangul would look, printed on a dot matrix printer?"
-intro = "JeomMatrix is a free coding font that looks printed on a dot matrix printer. It adds all 11,172 syllables of Hangul, the Korean script, to DotMatrix, struck with the same dots. Use it for code, in a terminal or on a website. Jeom (점) is Korean for dot."
+intro = "Why does a dot matrix printer feel nostalgic, even if you have never used one? JeomMatrix brings that feeling to Hangul, the Korean script. It is made dot by dot, like the letters on old receipts and bankbooks."
 download = "Download"
 source = "GitHub"
 

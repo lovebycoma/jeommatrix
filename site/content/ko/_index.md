@@ -1,12 +1,12 @@
 +++
 title = "JeomMatrix: 한글 도트 매트릭스 코딩 폰트"
-description = "JeomMatrix는 도트 프린터로 찍은 듯한 무료 한글 코딩 폰트입니다. DotMatrix에 한글 11,172자를 더했고, 한글과 영문의 줄이 맞습니다. 합자, 이탤릭, 웹폰트를 지원합니다."
+description = "JeomMatrix는 도트 매트릭스 프린터의 글자를 본뜬 한글 코딩 폰트입니다. DotMatrix에 한글 11,172자를 더했고, 한글과 영문의 줄이 맞습니다. 합자, 이탤릭, 웹폰트를 지원합니다."
 template = "home.html"
 
 [extra]
 lang = "ko"
 tagline = "한글을 도트 매트릭스 프린터로 프린트하면 이런 느낌 아닐까?"
-intro = "JeomMatrix는 도트 프린터로 찍은 듯한 무료 코딩 폰트입니다. 영문 폰트 DotMatrix에 한글 11,172자를 같은 점으로 찍어 더했습니다. 코드에도, 터미널에도, 웹사이트에도 쓸 수 있습니다. 이름의 Jeom은 ‘점’입니다."
+intro = "도트 매트릭스 프린터를 써 본 적도 없는데 향수가 느껴지는 이유는 뭘까요? JeomMatrix는 그 느낌을 한글로 옮긴 폰트입니다. 통장과 영수증에서 보던 글자처럼, 점을 하나씩 찍어 만들었습니다."
 download = "내려받기"
 source = "GitHub"
 

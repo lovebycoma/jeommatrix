@@ -14,7 +14,7 @@
 
 &nbsp;
 
-**JeomMatrix**는 [DotMatrix](https://github.com/Gissio/font_DotMatrix)에 한글을 더한 폰트입니다. DotMatrix는 도트 프린터 Epson FX-80의 9핀 헤드 격자에 맞춰 그린 코딩 폰트입니다. 한글은 픽셀 폰트 [모나](https://github.com/MonadABXY/mona-font)에서 가져와 픽셀 하나를 DotMatrix의 점 하나로 옮겼습니다. 그래서 한글과 영문이 같은 프린터에서 나온 것처럼 보입니다. 이름의 Jeom은 '점'입니다.
+**JeomMatrix**는 [DotMatrix](https://github.com/Gissio/font_DotMatrix)에 한글을 더한 폰트입니다. DotMatrix는 도트 매트릭스 프린터 Epson FX-80의 9핀 헤드 격자에 맞춰 그린 코딩 폰트입니다. 한글은 픽셀 폰트 [모나](https://github.com/MonadABXY/mona-font)에서 가져와 픽셀 하나를 DotMatrix의 점 하나로 옮겼습니다. 그래서 한글과 영문이 같은 프린터에서 나온 것처럼 보입니다. 이름의 Jeom은 '점'입니다.
 
 더한 것은 한글뿐입니다. 나머지 글자는 점 하나까지 DotMatrix 그대로입니다.
 
