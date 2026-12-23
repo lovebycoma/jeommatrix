@@ -2,11 +2,13 @@
 
 **한국어** | [English](README.en.md)
 
+<img src="images/title.avif" alt="어두운 화면에 JeomMatrix로 쓴 JeomMatrix, 점매트릭스" width="100%">
+
+&nbsp;
+
 # JeomMatrix
 
 한글을 도트 매트릭스 프린터로 프린트하면 이런 느낌 아닐까?
-
-<img src="images/title.avif" alt="어두운 화면에 JeomMatrix로 쓴 JeomMatrix, 점매트릭스" width="100%">
 
 </div>
 
