@@ -16,11 +16,6 @@
 
 **JeomMatrix**는 [DotMatrix](https://github.com/Gissio/font_DotMatrix)에 한글을 더한 폰트입니다. DotMatrix는 도트 프린터 Epson FX-80의 9핀 헤드 격자에 맞춰 그린 코딩 폰트입니다. 한글은 픽셀 폰트 [모나](https://github.com/MonadABXY/mona-font)에서 가져와 픽셀 하나를 DotMatrix의 점 하나로 옮겼습니다. 그래서 한글과 영문이 같은 프린터에서 나온 것처럼 보입니다. 이름의 Jeom은 '점'입니다.
 
-| 폰트 | 쓰는 곳 | 예시 |
-| --- | --- | --- |
-| **JeomMatrix Mono** | 터미널, 합자 없는 코드 | `안녕하세요, Hello 0123` |
-| **JeomMatrix Code** | 프로그래밍 합자를 쓰는 코드 | `(값) => 값 !== null` |
-
 더한 것은 한글뿐입니다. 나머지 글자는 점 하나까지 DotMatrix 그대로입니다.
 
 ## 목차
@@ -64,19 +59,28 @@
 
 [Releases](https://github.com/lovebycoma/jeommatrix/releases)에서 `JeomMatrix.zip`을 받으세요. 데스크톱용 `ttf`(TrueType)와 `otf`(CFF), 웹용 `webfonts`(`.woff2`, CSS)가 들어 있습니다. TTF와 OTF는 모양과 이름이 같으니 **둘 중 하나만 설치하세요.** 잘 모르겠으면 `ttf`를 고르면 됩니다.
 
-그다음 합자를 쓰려면 **JeomMatrix Code**, 쓰지 않으려면 **JeomMatrix Mono**를 고르세요.
+프로그램의 글꼴 설정에서 **JeomMatrix**를 고르세요. 합자는 기본으로 켜져 있고, 원하지 않으면 프로그램에서 끌 수 있습니다.
 
-웹에서는 `webfonts` 폴더를 서버에 올리고 CSS를 연결하세요. 다이나믹 서브셋은 폰트를 작은 파일로 나눠 두고 페이지에 나온 글자의 파일만 받습니다. 폰트를 통째로 받으려면 `jeommatrix-code.css`를 쓰세요. Mono는 파일 이름의 `code`를 `mono`로 바꾸면 됩니다.
+| 프로그램 | 합자 끄기 |
+| --- | --- |
+| VS Code | `"editor.fontLigatures": false` |
+| kitty | `disable_ligatures always` |
+| Ghostty | `font-feature = -calt, -liga` |
+| CSS | `font-variant-ligatures: none` |
+
+오픈타입 기능을 직접 적는 다른 프로그램에서는 `calt`와 `liga`를 **둘 다** 끄세요. 한글 옆의 합자는 `liga`로 동작합니다.
+
+웹에서는 `webfonts` 폴더를 서버에 올리고 CSS를 연결하세요. 다이나믹 서브셋은 폰트를 작은 파일로 나눠 두고 페이지에 나온 글자의 파일만 받습니다. 폰트를 통째로 받으려면 `jeommatrix.css`를 쓰세요.
 
 ```html
-<link rel="stylesheet" href="webfonts/jeommatrix-code-dynamic-subset.css">
+<link rel="stylesheet" href="webfonts/jeommatrix-dynamic-subset.css">
 ```
 
 폰트의 줄 높이는 12줄, 약 1.2em입니다. 한글이 많은 글이 답답해 보이면 1.4 정도로 늘려 보세요.
 
 ## 폰트 구성
 
-두 폰트 모두 Regular, Bold, Italic, Bold Italic이 있어 모두 8개입니다.
+Regular, Bold, Italic, Bold Italic 네 가지입니다.
 
 | | 영문 | 한글 |
 | --- | --- | --- |
@@ -89,7 +93,7 @@
 ## 기능
 
 - **16,140자**: DotMatrix의 4,917자에 현대 한글 음절 11,172자 전부와 호환 자모 51자(ㄱ~ㅣ)를 더했습니다.
-- **프로그래밍 합자** (JeomMatrix Code): `->`, `=>`, `!=`, `===`, `<=`, `::`, `|>` 등을 이어 그립니다. 합자가 되어도 칸 수는 그대로입니다.
+- **프로그래밍 합자**: `->`, `=>`, `!=`, `===`, `<=`, `::`, `|>` 등을 이어 그립니다. 합자가 되어도 칸 수는 그대로이고, `calt`와 `liga` 기능으로 켜고 끕니다.
 - **빗금 0**: 기본은 점 찍힌 0이고, `zero` 기능을 켜면 빗금 0이 됩니다.
 - **작은 대문자**: `smcp`, `c2sc` 기능으로 쓰며 라틴 문자와 키릴 문자에 적용됩니다.
 - **점 흔들림**: DotMatrix의 점이 흔들리는 정도를 재서 한글에도 똑같이 적용했습니다.

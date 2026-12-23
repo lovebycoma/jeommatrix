@@ -4,14 +4,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>JeomMatrix 테스트</title>
 <style>
-@font-face { font-family: "JM Mono"; src: url(fonts/webfonts/JeomMatrixMono-Regular.woff2?v=s10b) }
-@font-face { font-family: "JM Mono"; font-weight: 700; src: url(fonts/webfonts/JeomMatrixMono-Bold.woff2?v=s10b) }
-@font-face { font-family: "JM Mono"; font-style: italic; src: url(fonts/webfonts/JeomMatrixMono-Italic.woff2?v=s10b) }
-@font-face { font-family: "JM Mono"; font-weight: 700; font-style: italic; src: url(fonts/webfonts/JeomMatrixMono-BoldItalic.woff2?v=s10b) }
-@font-face { font-family: "JM Code"; src: url(fonts/webfonts/JeomMatrixCode-Regular.woff2?v=s10b) }
-@font-face { font-family: "JM Code"; font-weight: 700; src: url(fonts/webfonts/JeomMatrixCode-Bold.woff2?v=s10b) }
-@font-face { font-family: "JM Code"; font-style: italic; src: url(fonts/webfonts/JeomMatrixCode-Italic.woff2?v=s10b) }
-@font-face { font-family: "JM Code"; font-weight: 700; font-style: italic; src: url(fonts/webfonts/JeomMatrixCode-BoldItalic.woff2?v=s10b) }
+@font-face { font-family: "JM"; src: url(fonts/webfonts/JeomMatrix-Regular.woff2) }
+@font-face { font-family: "JM"; font-weight: 700; src: url(fonts/webfonts/JeomMatrix-Bold.woff2) }
+@font-face { font-family: "JM"; font-style: italic; src: url(fonts/webfonts/JeomMatrix-Italic.woff2) }
+@font-face { font-family: "JM"; font-weight: 700; font-style: italic; src: url(fonts/webfonts/JeomMatrix-BoldItalic.woff2) }
 :root { --bg: #fff; --fg: #111; --line: #ccc; color-scheme: light }
 :root.dark { --bg: #111; --fg: #eee; --line: #444; color-scheme: dark }
 * { box-sizing: border-box }
@@ -20,10 +16,10 @@ form { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; paddi
 label { display: flex; gap: 6px; align-items: center }
 output { min-width: 4ch }
 #text { flex: 1; width: 100%; padding: 16px; border: 0; outline: 0; resize: none; background: var(--bg); color: var(--fg);
-  background-origin: content-box; background-attachment: local; font-variant-ligatures: normal }
+  background-origin: content-box; background-attachment: local }
 </style>
 <form onsubmit="return false">
-  <label>폰트 <select id="family"><option>JM Mono<option>JM Code</select></label>
+  <label><input type="checkbox" id="ligatures" checked> 합자</label>
   <label><input type="checkbox" id="bold"> Bold</label>
   <label><input type="checkbox" id="italic"> Italic</label>
   <label>크기 <input type="range" id="size" min="10" max="160" value="40"><output id="sizeOut"></output></label>
@@ -47,7 +43,8 @@ text.value = SAMPLE;
 function update() {
   const size = +$("size").value, lead = +$("lead").value;
   Object.assign(text.style, {
-    fontFamily: `"${$("family").value}", monospace`,
+    fontFamily: '"JM", monospace',
+    fontVariantLigatures: $("ligatures").checked ? "normal" : "none",
     fontWeight: $("bold").checked ? 700 : 400,
     fontStyle: $("italic").checked ? "italic" : "normal",
     fontSize: size + "px",

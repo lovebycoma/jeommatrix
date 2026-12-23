@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build JeomMatrix Mono and Code: DotMatrix plus Hangul.
+"""Build JeomMatrix: DotMatrix Code plus Hangul.
 
     .venv/bin/python scripts/build.py
 
@@ -32,7 +32,6 @@ OUT = ROOT / "fonts"
 FAMILY = "JeomMatrix"
 VERSION = "1.000"
 URL = "https://github.com/lovebycoma/jeommatrix"
-GROUPS = ["Mono", "Code"]
 STYLES = ["Regular", "Bold", "Italic", "BoldItalic"]
 
 ROW = 204  # row pitch of DotMatrix, in font units; row 0 sits on the baseline
@@ -157,14 +156,13 @@ def to_otf(font):
     font.recalcBBoxes = False  # known from saving the TTF
 
 
-def rename(font, group, style):
+def rename(font, style):
     """Set the names, credits and version. The original copyright and designer stay."""
-    names, ps_name = font["name"], f"{FAMILY}{group}-{style}"
-    old, new = f"DotMatrix {group}", f"{FAMILY} {group}"
+    names, ps_name = font["name"], f"{FAMILY}-{style}"
     for r in names.names:
         if r.nameID in (1, 4, 6, 16):
             s = str(r)
-            r.string = s.replace(old, new).replace(old.replace(" ", ""), new.replace(" ", ""))
+            r.string = s.replace("DotMatrix Code", FAMILY).replace("DotMatrixCode", FAMILY)
     for name_id, text in {
         0: f"{names.getDebugName(0)}; Copyright (c) 2025, Monad ABXY (https://monadabxy.com);"
            f" Copyright 2026 The {FAMILY} Project Authors ({URL})",
@@ -335,9 +333,9 @@ def read_hangul():
     }
 
 
-def build(group, style, hangul):
+def build(style, hangul):
     """Add the Hangul to one font and save it as TTF, WOFF2 and OTF."""
-    font = TTFont(SOURCES / f"DotMatrix{group}-{style}.ttf")
+    font = TTFont(SOURCES / f"DotMatrixCode-{style}.ttf")
     glyf, hmtx, order = font["glyf"], font["hmtx"].metrics, font.getGlyphOrder()
     cell = hmtx["A"][0]
     # Bold strikes again half a row lower, like the original.
@@ -373,9 +371,9 @@ def build(group, style, hangul):
     os2.ulUnicodeRange2 |= 1 << (52 - 32) | 1 << (56 - 32)  # compatibility jamo, syllables
     os2.ulCodePageRange1 |= 1 << 19  # code page 949
     add_hangul_script(font)
-    rename(font, group, style)
+    rename(font, style)
 
-    name = f"{FAMILY}{group}-{style}"
+    name = f"{FAMILY}-{style}"
     for folder in ("ttf", "otf", "webfonts"):
         (OUT / folder).mkdir(parents=True, exist_ok=True)
     font.save(OUT / "ttf" / f"{name}.ttf")
@@ -390,7 +388,7 @@ def build(group, style, hangul):
 def main():
     hangul = read_hangul()
     with ProcessPoolExecutor() as pool:
-        for job in [pool.submit(build, g, s, hangul) for g in GROUPS for s in STYLES]:
+        for job in [pool.submit(build, s, hangul) for s in STYLES]:
             print(job.result(), flush=True)
 
 

@@ -11,7 +11,7 @@ from concurrent.futures import ProcessPoolExecutor
 
 from fontTools.ttLib import TTFont
 
-from build import FAMILY, GROUPS, JAMO, OUT, SOURCES, STYLES, SYLLABLES, VERSION
+from build import FAMILY, JAMO, OUT, SOURCES, STYLES, SYLLABLES, VERSION
 from webfonts import DYNAMIC
 
 
@@ -32,13 +32,12 @@ def dots_of_otf(charstring):
     return dots
 
 
-def check(group, style):
+def check(style):
     """The name of a font and the checks it fails."""
-    name = f"{group}-{style}"
-    source = TTFont(SOURCES / f"DotMatrix{name}.ttf")
-    ttf = TTFont(OUT / "ttf" / f"{FAMILY}{name}.ttf")
-    otf = TTFont(OUT / "otf" / f"{FAMILY}{name}.otf")
-    woff2 = TTFont(OUT / "webfonts" / f"{FAMILY}{name}.woff2")
+    source = TTFont(SOURCES / f"DotMatrixCode-{style}.ttf")
+    ttf = TTFont(OUT / "ttf" / f"{FAMILY}-{style}.ttf")
+    otf = TTFont(OUT / "otf" / f"{FAMILY}-{style}.otf")
+    woff2 = TTFont(OUT / "webfonts" / f"{FAMILY}-{style}.woff2")
     glyf, hmtx, cmap, old_cmap = ttf["glyf"], ttf["hmtx"].metrics, ttf.getBestCmap(), source.getBestCmap()
     hangul = {*JAMO, *SYLLABLES}
     charstrings = otf["CFF "].cff[0].CharStrings
@@ -51,7 +50,7 @@ def check(group, style):
         got = [(x - start[0], y - start[1]) for x, y in dots_of_otf(charstrings[glyph_name])]
         return glyph_name == "_" or got == want
 
-    slices = [set(TTFont(p).getBestCmap()) for p in DYNAMIC.glob(f"{FAMILY}{name}.*.woff2")]
+    slices = [set(TTFont(p).getBestCmap()) for p in DYNAMIC.glob(f"{FAMILY}-{style}.*.woff2")]
 
     tests = {
         "original glyphs are unchanged": all(
@@ -67,13 +66,13 @@ def check(group, style):
         ),
         "the version is right": ttf["name"].getDebugName(5) == f"Version {VERSION}",
     }
-    return name, [title for title, passed in tests.items() if not passed]
+    return style, [title for title, passed in tests.items() if not passed]
 
 
 def main():
     failed = False
     with ProcessPoolExecutor() as pool:
-        for job in [pool.submit(check, g, s) for g in GROUPS for s in STYLES]:
+        for job in [pool.submit(check, s) for s in STYLES]:
             name, errors = job.result()
             failed |= bool(errors)
             print(f"{name}: {'FAILED: ' + ', '.join(errors) if errors else 'ok'}")

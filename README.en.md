@@ -14,11 +14,6 @@ Isn't this how Hangul would look, printed on a dot matrix printer?
 
 **JeomMatrix** adds Hangul to [DotMatrix](https://github.com/Gissio/font_DotMatrix), a programming font drawn on the grid of the 9-pin print head of the Epson FX-80. The Hangul comes from the pixel font [Mona](https://github.com/MonadABXY/mona-font): each of its pixels becomes one DotMatrix dot, so Korean and English look as if they came out of the same printer. *Jeom* (점) is Korean for dot.
 
-| Family | What it is for | Example |
-| --- | --- | --- |
-| **JeomMatrix Mono** | Terminals, and code without ligatures. | `안녕하세요, Hello 0123` |
-| **JeomMatrix Code** | Code with programming ligatures. | `(값) => 값 !== null` |
-
 Only Hangul is added. Every other character is DotMatrix as it was, down to the last dot.
 
 ## Contents
@@ -62,19 +57,28 @@ If a syllable looks wrong, please [open an issue](https://github.com/lovebycoma/
 
 Download `JeomMatrix.zip` from [Releases](https://github.com/lovebycoma/jeommatrix/releases). It holds `ttf` (TrueType outlines) and `otf` (CFF outlines) for desktop applications, and `webfonts` (`.woff2` and CSS) for the web. The TTF and OTF fonts look the same and share their names, so **install only one of the two**. If you are not sure, take `ttf`.
 
-Then pick **JeomMatrix Code** for ligatures, or **JeomMatrix Mono** for none.
+Then pick **JeomMatrix** in the font settings of your application. The ligatures are on by default. If you do not want them, turn them off there.
 
-On the web, upload the `webfonts` folder and link its CSS. The dynamic subset splits the fonts into small files, and the browser loads only those with characters of the page. For the whole fonts, use `jeommatrix-code.css`. For Mono, write `mono` in place of `code`.
+| Application | Ligatures off |
+| --- | --- |
+| VS Code | `"editor.fontLigatures": false` |
+| kitty | `disable_ligatures always` |
+| Ghostty | `font-feature = -calt, -liga` |
+| CSS | `font-variant-ligatures: none` |
+
+In other applications where you name OpenType features yourself, turn off **both** `calt` and `liga`: the ligatures next to Hangul use `liga`.
+
+On the web, upload the `webfonts` folder and link its CSS. The dynamic subset splits the fonts into small files, and the browser loads only those with characters of the page. For the whole fonts, use `jeommatrix.css`.
 
 ```html
-<link rel="stylesheet" href="webfonts/jeommatrix-code-dynamic-subset.css">
+<link rel="stylesheet" href="webfonts/jeommatrix-dynamic-subset.css">
 ```
 
 The line height of the fonts is 12 rows, about 1.2 em. If Korean text feels tight, try 1.4.
 
 ## The fonts
 
-Both families come in Regular, Bold, Italic and Bold Italic: 8 fonts in all.
+There are four: Regular, Bold, Italic and Bold Italic.
 
 | | Latin | Hangul |
 | --- | --- | --- |
@@ -87,7 +91,7 @@ Both families come in Regular, Bold, Italic and Bold Italic: 8 fonts in all.
 ## Features
 
 - **16,140 characters**: the 4,917 of DotMatrix, all 11,172 modern Hangul syllables, and 51 compatibility jamo (ㄱ to ㅣ).
-- **Programming ligatures** (JeomMatrix Code): `->`, `=>`, `!=`, `===`, `<=`, `::`, `|>` and more. Each glyph stays in its cells.
+- **Programming ligatures**: `->`, `=>`, `!=`, `===`, `<=`, `::`, `|>` and more. Each glyph stays in its cells. The `calt` and `liga` features turn them on and off.
 - **Slashed zero**: the zero is dotted; the `zero` feature slashes it.
 - **Small caps**: the `smcp` and `c2sc` features, for Latin and Cyrillic.
 - **Dot jitter**: Hangul dots wobble as much as the measured dots of DotMatrix.

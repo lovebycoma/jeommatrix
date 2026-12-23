@@ -15,7 +15,7 @@ from pathlib import Path
 from fontTools.subset import Options, Subsetter
 from fontTools.ttLib import TTFont
 
-from build import FAMILY, GROUPS, OUT, STYLES
+from build import FAMILY, OUT, STYLES
 
 WEBFONTS = OUT / "webfonts"
 DYNAMIC = WEBFONTS / "dynamic-subset"
@@ -54,10 +54,10 @@ def unicode_range(codepoints):
     return ", ".join(f"U+{a:X}" if a == b else f"U+{a:X}-{b:X}" for a, b in ranges)
 
 
-def font_face(group, style, url, codepoints=None):
+def font_face(style, url, codepoints=None):
     weight, slant = CSS_STYLES[style]
     lines = [
-        f'font-family: "{FAMILY} {group}";',
+        f'font-family: "{FAMILY}";',
         f"font-weight: {weight};",
         f"font-style: {slant};",
         "font-display: swap;",
@@ -68,43 +68,42 @@ def font_face(group, style, url, codepoints=None):
     return "@font-face {\n" + "".join(f"  {line}\n" for line in lines) + "}\n"
 
 
-def write_slice(group, style, number, codepoints):
+def write_slice(style, number, codepoints):
     # The TTF opens much faster than the WOFF2.
-    font = TTFont(OUT / "ttf" / f"{FAMILY}{group}-{style}.ttf", recalcTimestamp=False)
+    font = TTFont(OUT / "ttf" / f"{FAMILY}-{style}.ttf", recalcTimestamp=False)
     del font["meta"]
     subsetter = Subsetter(Options(layout_features=FEATURES))
     subsetter.populate(unicodes=codepoints)
     subsetter.subset(font)
     font.flavor = "woff2"
-    font.save(DYNAMIC / slice_name(group, style, number))
+    font.save(DYNAMIC / slice_name(style, number))
 
 
-def slice_name(group, style, number):
-    return f"{FAMILY}{group}-{style}.{number}.woff2"
+def slice_name(style, number):
+    return f"{FAMILY}-{style}.{number}.woff2"
 
 
 def main():
     shutil.rmtree(DYNAMIC, ignore_errors=True)
     DYNAMIC.mkdir(parents=True)
-    slices = make_slices(set(TTFont(OUT / "ttf" / f"{FAMILY}Mono-Regular.ttf").getBestCmap()))
+    slices = make_slices(set(TTFont(OUT / "ttf" / f"{FAMILY}-Regular.ttf").getBestCmap()))
 
     with ProcessPoolExecutor() as pool:
         jobs = [
-            pool.submit(write_slice, group, style, number, codepoints)
-            for group in GROUPS for style in STYLES for number, codepoints in enumerate(slices)
+            pool.submit(write_slice, style, number, codepoints)
+            for style in STYLES for number, codepoints in enumerate(slices)
         ]
         for job in jobs:
             job.result()
 
-    for group in GROUPS:
-        name = f"{FAMILY}-{group}".lower()
-        whole = [font_face(group, style, f"{FAMILY}{group}-{style}.woff2") for style in STYLES]
-        dynamic = [
-            font_face(group, style, f"dynamic-subset/{slice_name(group, style, number)}", codepoints)
-            for style in STYLES for number, codepoints in enumerate(slices)
-        ]
-        (WEBFONTS / f"{name}.css").write_text("\n".join(whole), "utf-8")
-        (WEBFONTS / f"{name}-dynamic-subset.css").write_text("\n".join(dynamic), "utf-8")
+    name = FAMILY.lower()
+    whole = [font_face(style, f"{FAMILY}-{style}.woff2") for style in STYLES]
+    dynamic = [
+        font_face(style, f"dynamic-subset/{slice_name(style, number)}", codepoints)
+        for style in STYLES for number, codepoints in enumerate(slices)
+    ]
+    (WEBFONTS / f"{name}.css").write_text("\n".join(whole), "utf-8")
+    (WEBFONTS / f"{name}-dynamic-subset.css").write_text("\n".join(dynamic), "utf-8")
     print(f"{len(jobs)} files, {len(slices)} per style")
 
 
