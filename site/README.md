@@ -28,7 +28,7 @@ After a font change, build the fonts and run `./sync-fonts.sh`.
 
 ## The 3D view
 
-The page is painted with WebGL 2 as a sheet of paper taped to the wall of an old Korean office, or as a CRT monitor, seen through a camera: soft and dark at the edges, with split colors, and noise in the light theme. It turns with the mouse: straight from the front in the middle, and at an angle toward the sides. Without a mouse, or with reduced motion, it stays at an angle from the left. When it opens and when the language changes, the texts are printed dot by dot; a click, a key or scrolling finishes that at once. It is drawn only when something changes. The HTML stays on top, transparent and tilted the same way, so links, selection, typing and screen readers work as usual. The `WebGL` button turns it off, and the choice is remembered.
+The page is painted with WebGL 2 as a sheet of paper taped to the wall of an old Korean office, or as a CRT monitor, seen through a camera: soft and dark at the edges, with split colors, and noise in the light theme. It turns with the mouse: straight from the front in the middle, and at an angle toward the sides. On a touch screen it stays straight from the front, and with reduced motion at an angle from the left. When it opens and when the language changes, the texts are printed dot by dot; a click, a key or scrolling finishes that at once. It is drawn only when something changes. The HTML stays on top, transparent and tilted the same way, so links, selection, typing and screen readers work as usual. The `WebGL` button turns it off, and the choice is remembered.
 
 | When | What happens |
 | --- | --- |

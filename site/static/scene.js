@@ -15,7 +15,9 @@ const DEGREE = Math.PI / 180;
 const TURN = 11 * DEGREE; // with the mouse at the left or right side
 const TILT = 7 * DEGREE; // at the top or bottom
 const PULL = 3; // of the spring: it takes about 3 seconds to arrive
-const FIXED = { x: -1, y: 0 }; // from the left, where there is no mouse to follow
+const HOVER = matchMedia("(hover: hover)").matches;
+// The view that does not move: from the front on a touch screen, and from the left with reduced motion.
+const FIXED = { x: HOVER ? -1 : 0, y: 0 };
 const DISTANCE = 1.5; // from the eye to the page, in widths of the page, or heights of a tall window
 const STILL = matchMedia("(prefers-reduced-motion: reduce)");
 const PLAIN = ["(prefers-contrast: more)", "(forced-colors: active)"].map((query) => matchMedia(query));
@@ -313,7 +315,7 @@ function finishHead() {
 /* The angle */
 
 // Where the eye is, from -1 to 1: at the left or right side, and at the top or bottom.
-let angle = matchMedia("(hover: hover)").matches && !STILL.matches ? { x: 0, y: 0 } : FIXED;
+let angle = HOVER && !STILL.matches ? { x: 0, y: 0 } : FIXED;
 let goal = angle;
 let speed = { x: 0, y: 0 };
 let lastTime = 0;
