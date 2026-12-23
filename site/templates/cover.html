@@ -1,5 +1,6 @@
-{# Development only: covers and social images, made of the same type and filters.
-   Options go in the address: ?lang=ko&theme=light&w=1200&h=630&dot=4 #}
+{# Development only: covers and social images, made of the same type and the same 3D view as
+   the page. Options go in the address, and the page keeps them there:
+   ?lang=ko&theme=light&w=1200&h=630&dot=4&turn=11&blur=150 #}
 <!doctype html>
 <html lang="ko" data-theme="light">
 <head>
@@ -10,34 +11,55 @@
   <link rel="stylesheet" href="{{ get_url(path="fonts/jeommatrix-code-dynamic-subset.css", cachebust=true) }}">
   <link rel="stylesheet" href="{{ get_url(path="style.css", cachebust=true) }}">
   <style>
-    body { padding: 0; }
-    form, .help { padding: 1rem 1rem 0; }
-    form { display: flex; flex-wrap: wrap; gap: 0 2rem; }
-    input, select { width: 6rem; border: 0; background: var(--paper); color: inherit; }
+    html { font-size: calc(2px * 2048 / 204); }
+    body { display: flex; align-items: flex-start; width: max-content; min-width: 100%; max-width: none; padding: 0; }
+
+    #stage { position: relative; flex: none; width: var(--w); height: var(--h); overflow: clip; }
+    #stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
     #cover {
       display: flex;
       flex-direction: column;
       justify-content: center;
-      width: var(--w);
-      height: var(--h);
+      position: absolute;
+      inset: 0;
       padding: 6%;
-      overflow: hidden;
+      overflow: clip;
       font-size: calc(var(--dot) * 2048 / 204);
       line-height: calc(var(--dot) * 16);
     }
-    #cover p { max-width: none; }
+    #cover > * { max-width: none; white-space: pre-wrap; outline: 0; }
+
+    /* In 3D the text is only there to edit. It is tilted like the picture below it. */
+    .in-3d body::after { display: none; }
+    .in-3d #cover { -webkit-text-fill-color: transparent; caret-color: transparent; }
+    .in-3d #cover > * { filter: none; }
+    .in-3d #cover ::selection { background: transparent; color: transparent; text-shadow: none; }
+
+    form { position: sticky; top: 0; right: 0; width: 30rem; max-height: 100vh; overflow-y: auto; padding: 1rem; background: var(--paper); }
+    form > * { display: grid; grid-template-columns: 9rem 1fr 4rem; gap: 0 1rem; align-items: center; }
+    form output { text-align: right; }
+    form > .buttons { display: flex; margin: 1rem calc(var(--cell) * -1) 0; }
+    form p { margin-top: 1rem; }
+    form > p { display: block; }
+    input, select { width: 100%; border: 0; background: var(--paper); color: inherit; accent-color: var(--ink); }
+    input[type="checkbox"] { width: 1rem; height: 1rem; }
+    .is-flat .in-3d-only, .in-light .dark-only, .in-dark .light-only, .shot form { display: none; }
   </style>
 </head>
 <body>
   {% include "partials/filters.html" %}
-  <div id="cover">
-    <h1 contenteditable="plaintext-only" spellcheck="false">JeomMatrix</h1>
-    <p contenteditable="plaintext-only" spellcheck="false"></p>
+  <div id="stage">
+    <canvas aria-hidden="true"></canvas>
+    <div id="cover">
+      <h1 contenteditable="plaintext-only" spellcheck="false">JeomMatrix</h1>
+      <p contenteditable="plaintext-only" spellcheck="false"></p>
+    </div>
   </div>
 
   <form>
     <label>Preset
       <select name="preset">
+        <option value="">Custom</option>
         <option value="1200x630">Social</option>
         <option value="1280x640">GitHub</option>
         <option value="1920x1080">Wide</option>
@@ -45,50 +67,279 @@
         <option value="1080x1920">Story</option>
       </select>
     </label>
-    <label>Width <input name="w" type="number" min="200" max="4000"></label>
-    <label>Height <input name="h" type="number" min="200" max="4000"></label>
-    <label>Dot <input name="dot" type="number" min="1" max="20" step="0.5"></label>
+    <label>Width <input name="w" type="number" min="200" max="4000" value="1200"></label>
+    <label>Height <input name="h" type="number" min="200" max="4000" value="630"></label>
+    <label>Dot <input name="dot" type="number" min="1" max="20" step="0.5" value="4"></label>
     <label>Theme <select name="theme"><option>light</option><option>dark</option></select></label>
     <label>Language <select name="lang"><option>ko</option><option>en</option></select></label>
+    <label>WebGL <input name="webgl" type="checkbox" checked></label>
+    <div class="buttons">
+      <button type="button" id="save" class="in-3d-only">Save PNG</button>
+      <button type="button" id="reset" class="in-3d-only">Reset view</button>
+    </div>
+    <p>Click the text to edit it. The address keeps the options, and cover.sh takes the same ones.</p>
   </form>
-  <p class="help">Click the text to edit it. To save an image, run cover.sh with the same options.</p>
 
-  <script>
+  <script type="module">
+    import { TEXELS, createRenderer, readText } from "/renderer.js";
+
     const TAGLINES = {
       {% for language in config.extra.languages %}
       {% set home = get_section(path=language.code ~ "/_index.md") %}
       {{ language.code }}: {{ home.extra.tagline | json_encode | safe }},
       {% endfor %}
     };
-    const form = document.querySelector("form");
-    const cover = document.getElementById("cover");
-    const options = { w: 1200, h: 630, dot: 4, theme: "light", lang: "ko", ...Object.fromEntries(new URLSearchParams(location.search)) };
+    // name: label, lowest, highest, usual, unit, theme
+    const SLIDERS = {
+      turn: ["Turn", -40, 40, 11, "°"],
+      tilt: ["Tilt", -40, 40, 0, "°"],
+      roll: ["Roll", -45, 45, 0, "°"],
+      zoom: ["Zoom", 50, 300, 100, "%"],
+      x: ["Move X", -50, 50, 0, "%"],
+      y: ["Move Y", -50, 50, 0, "%"],
+      depth: ["Perspective", 0, 100, 75, "%"],
+      blur: ["Blur", 0, 300, 100, "%"],
+      sharp: ["Sharp area", 0, 120, 66, "%"],
+      focusx: ["Focus X", -100, 100, 0, "%"],
+      focusy: ["Focus Y", -100, 100, 0, "%"],
+      split: ["RGB split", 0, 400, 100, "%"],
+      vignette: ["Vignette", 0, 300, 100, "%"],
+      noise: ["Noise", 0, 400, 100, "%"],
+      relief: ["Relief", 0, 300, 100, "%", "light"],
+      pixel: ["Phosphor", 2, 16, 3, "px", "dark"],
+      curve: ["Curved glass", 0, 400, 100, "%", "dark"],
+    };
 
-    function draw() {
-      document.documentElement.dataset.theme = form.theme.value;
-      document.documentElement.lang = form.lang.value;
-      cover.style.setProperty("--w", `${form.w.value}px`);
-      cover.style.setProperty("--h", `${form.h.value}px`);
-      cover.style.setProperty("--dot", `${form.dot.value}px`);
+    const html = document.documentElement;
+    const form = document.querySelector("form");
+    const fields = form.elements;
+    const stage = document.getElementById("stage");
+    const cover = document.getElementById("cover");
+    const canvas = stage.querySelector("canvas");
+    const renderer = createRenderer(canvas);
+    const ready = renderer.setUp({ software: true });
+    const range = document.createRange();
+    const number = (name) => Number(fields[name].value) || 0;
+
+    for (const [name, [label, min, max, value, , theme]] of Object.entries(SLIDERS)) {
+      const row = document.createElement("label");
+      row.className = `in-3d-only ${theme ? `${theme}-only` : ""}`;
+      const input = Object.assign(document.createElement("input"), { type: "range", name, min, max, step: name === "pixel" ? 0.5 : 1 });
+      input.defaultValue = value;
+      row.append(label, input, document.createElement("output"));
+      form.querySelector(".buttons").before(row);
+    }
+
+    /* Reading the text, in dots */
+
+    let ink = { runs: [], marks: [], caret: null };
+
+    function readCover() {
+      const dot = number("dot");
+      cover.style.transform = "none";
+      const origin = cover.getBoundingClientRect();
+      const toDots = (x, y) => [Math.round((x - origin.left) / dot), Math.round((y - origin.top) / dot)];
+      const runs = [];
+      const marks = [];
+      let caret = null;
+
+      const selection = getSelection();
+      const editing = cover.contains(document.activeElement) && selection.rangeCount;
+      const selected = editing ? selection.getRangeAt(0) : null;
+      const walker = document.createTreeWalker(cover, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        if (!node.data.trim()) continue;
+        readText(node, (run) => {
+          const [x, y] = toDots(run.left, run.top);
+          runs.push({ ...run, x, y: y + 9 }); // a letter is 9 dots above the baseline
+        });
+        if (!selected || selected.collapsed || !selected.intersectsNode(node)) continue;
+        range.setStart(node, node === selected.startContainer ? selected.startOffset : 0);
+        range.setEnd(node, node === selected.endContainer ? selected.endOffset : node.length);
+        for (const box of range.getClientRects()) {
+          const [x, y] = toDots(box.left, box.top);
+          const [right] = toDots(box.right, box.top);
+          if (right > x) marks.push([x, y - 2, right - x, 16]);
+        }
+      }
+      if (selected?.collapsed) {
+        const box = selected.getClientRects()[0] ?? caretBox(selected);
+        if (box) {
+          const [x, y] = toDots(box.left, box.top);
+          caret = { x: x - 1, y };
+        }
+      }
+      ink = { runs, marks, caret };
+    }
+
+    // The browser gives no place for a text cursor on an empty line, so try it with a letter.
+    function caretBox(at) {
+      const probe = document.createElement("span");
+      probe.textContent = "\u200b";
+      const { startContainer: node, startOffset: offset } = at;
+      const element = (node.nodeType === Node.TEXT_NODE ? node.parentElement : node).closest("[contenteditable]");
+      if (!element) return null;
+      const before = document.createRange();
+      before.setStart(element, 0);
+      before.setEnd(node, offset);
+      const copy = element.cloneNode();
+      copy.append(before.cloneContents(), probe);
+      const { left, top, width } = element.getBoundingClientRect();
+      Object.assign(copy.style, { position: "fixed", left: `${left}px`, top: `${top}px`, width: `${width}px`, visibility: "hidden" });
+      cover.append(copy);
+      const box = probe.getClientRects()[0];
+      copy.remove();
+      return box;
+    }
+
+    /* Painting */
+
+    function paint() {
+      const [width, height, dot] = [number("w"), number("h"), number("dot")];
+      const [turn, tilt, roll, zoom, x, y, depth] = ["turn", "tilt", "roll", "zoom", "x", "y", "depth"].map(number);
+      // From 5 times the longest side (flat, as from far away) to 1 (close).
+      const distance = Math.max(width, height) * 5 ** (1 - depth / 100);
+      const look =
+        `perspective(${distance}px) translate(${(x * width) / 100}px, ${(y * height) / 100}px) ` +
+        `rotateX(${tilt}deg) rotateY(${turn}deg) rotateZ(${roll}deg) scale(${zoom / 100})`;
+      cover.style.transform = look; // around its middle
+
+      const margin = 8; // around the text, so that nothing at the edge of the mask is smeared
+      const texels = Math.min(TEXELS, renderer.fit(1e6) / (Math.max(width, height) / dot + margin * 2));
+      renderer.print(
+        {
+          top: -margin,
+          width: renderer.fit(width / dot + margin, texels),
+          height: renderer.fit(height / dot + margin * 2, texels),
+          texels,
+        },
+        ink,
+      );
+      const size = Math.min(width, height) / 900;
+      renderer.draw({
+        theme: fields.theme.value,
+        width,
+        height,
+        plane: new DOMMatrix().translate(width / 2, height / 2).multiply(new DOMMatrix(look)).translate(-width / 2, -height / 2),
+        sheet: { width, height },
+        pitch: dot,
+        bare: true,
+        relief: number("relief") / 100,
+        pixel: number("pixel"),
+        curve: number("curve") / 100,
+        sharp: number("sharp") / 100,
+        focus: [number("focusx") / 100, number("focusy") / 100],
+        blur: (size * number("blur")) / 100,
+        split: (size * number("split")) / 100,
+        vignette: number("vignette") / 100,
+        grain: number("noise") / 100,
+      });
+    }
+
+    /* Options */
+
+    // Like the page, a cover has noise only in the light theme, unless the slider says otherwise.
+    function setUsualNoise() {
+      const { noise } = fields;
+      const usual = fields.theme.value === "light" ? "100" : "0";
+      const value = noise.value === noise.defaultValue ? usual : noise.value;
+      noise.defaultValue = usual;
+      noise.value = value;
+    }
+
+    const inputs = [...fields].filter(({ name }) => name && name !== "preset");
+    const valueOf = (input) => (input.type === "checkbox" ? (input.checked ? "1" : "0") : input.value);
+    const usualOf = (input) =>
+      input.type === "checkbox" ? "1" : input.matches("select") ? input.options[0].value : input.defaultValue;
+
+    let frame = 0;
+
+    function update() {
+      frame = 0;
+      const [w, h] = [number("w"), number("h")];
+      const theme = fields.theme.value;
+      const in3d = ready && fields.webgl.checked;
+      html.dataset.theme = theme;
+      html.lang = fields.lang.value;
+      stage.style.setProperty("--w", `${w}px`);
+      stage.style.setProperty("--h", `${h}px`);
+      stage.style.setProperty("--dot", `${number("dot")}px`);
+      html.classList.toggle("in-3d", in3d);
+      form.className = `in-${theme} ${in3d ? "" : "is-flat"}`;
+      canvas.hidden = !in3d;
+      fields.preset.value = `${w}x${h}`;
+      if (fields.preset.selectedIndex < 0) fields.preset.value = "";
+      for (const [name, [, , , , unit]] of Object.entries(SLIDERS)) {
+        fields[name].nextElementSibling.textContent = fields[name].value + unit;
+      }
+
+      if (w < 1 || h < 1 || number("dot") < 1) return; // while a number is typed
+      if (in3d) {
+        readCover();
+        paint();
+      } else {
+        cover.style.transform = "";
+      }
+    }
+
+    function request() {
+      frame ||= requestAnimationFrame(update);
+    }
+
+    function keepOptions() {
+      const query = new URLSearchParams();
+      for (const input of inputs) {
+        if (valueOf(input) !== usualOf(input)) query.set(input.name, valueOf(input));
+      }
+      history.replaceState(null, "", `?${query}`);
     }
 
     function setTagline() {
-      cover.querySelector("p").textContent = TAGLINES[form.lang.value];
+      cover.querySelector("p").textContent = TAGLINES[fields.lang.value];
     }
 
-    for (const [name, value] of Object.entries(options)) {
-      if (form[name]) form[name].value = value;
+    const options = new URLSearchParams(location.search);
+    if (options.has("theme")) fields.theme.value = options.get("theme");
+    setUsualNoise();
+    for (const input of inputs) {
+      const value = options.get(input.name);
+      if (value === null) continue;
+      if (input.type === "checkbox") input.checked = value !== "0";
+      else input.value = value;
     }
-    form.preset.value = `${options.w}x${options.h}`;
+    html.classList.toggle("shot", options.has("shot")); // cover.sh wants the picture alone
 
+    form.addEventListener("submit", (event) => event.preventDefault());
     form.addEventListener("input", ({ target }) => {
-      if (target === form.preset) [form.w.value, form.h.value] = target.value.split("x");
-      if (target === form.lang) setTagline();
-      draw();
+      if (target === fields.preset && target.value) [fields.w.value, fields.h.value] = target.value.split("x");
+      if (target === fields.lang) setTagline();
+      if (target === fields.theme) setUsualNoise();
+      keepOptions();
+      request();
     });
+    document.getElementById("reset").addEventListener("click", () => {
+      for (const name of Object.keys(SLIDERS)) fields[name].value = fields[name].defaultValue;
+      keepOptions();
+      request();
+    });
+    document.getElementById("save").addEventListener("click", () => {
+      ink = { ...ink, marks: [], caret: null };
+      paint(); // the canvas can only be read right after it is painted
+      canvas.toBlob((blob) => {
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = `jeommatrix-${fields.lang.value}-${fields.theme.value}-${canvas.width}x${canvas.height}.png`;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+      });
+    });
+    for (const type of ["input", "focusin", "focusout"]) cover.addEventListener(type, request);
+    document.addEventListener("selectionchange", request);
+    document.fonts.addEventListener("loadingdone", request);
 
     setTagline();
-    draw();
+    update();
+    document.fonts.ready.then(update);
   </script>
 </body>
 </html>

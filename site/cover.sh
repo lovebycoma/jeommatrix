@@ -2,6 +2,8 @@
 # Save a cover as a PNG. Needs zola and Chromium; set CHROME to use another browser.
 #
 #   ./cover.sh cover.png "lang=en&theme=dark&w=1920&h=1080"
+#   ./cover.sh cover.png "turn=-20&tilt=10&blur=150&split=200"   # the sliders of /cover/
+#   ./cover.sh cover.png "webgl=0"                                 # flat
 #   ./cover.sh --social     # the images for links, static/og/*.png
 set -eu
 cd "$(dirname "$0")"
@@ -23,11 +25,12 @@ done
 save() {
   width=$(echo "&$2" | sed -n 's/.*&w=\([0-9]*\).*/\1/p')
   height=$(echo "&$2" | sed -n 's/.*&h=\([0-9]*\).*/\1/p')
-  "$chrome" --headless --hide-scrollbars --virtual-time-budget=5000 \
+  # Without a graphics card in reach, the 3D view is painted by the processor.
+  "$chrome" --headless --enable-unsafe-swiftshader --hide-scrollbars --virtual-time-budget=5000 \
     --user-data-dir="$work/profile" \
     --window-size="${width:-1200},${height:-630}" \
     --screenshot="$(realpath -m "$1")" \
-    "http://127.0.0.1:$port/cover/?$2" 2> /dev/null
+    "http://127.0.0.1:$port/cover/?shot&$2" 2> /dev/null
   echo "$1"
 }
 
