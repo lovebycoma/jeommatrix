@@ -1,10 +1,10 @@
 #!/bin/sh
 # Copy the dynamic subset of JeomMatrix Code into the site.
-# Build it first: scripts/build.py, then scripts/webfonts.py.
+# Build it first: scripts/build.py, then scripts/webfonts.py. Or name another webfonts folder.
 set -eu
 cd "$(dirname "$0")"
 
-from=../fonts/webfonts
+from=${1:-../fonts/webfonts}
 to=static/fonts
 
 rm -rf "$to"

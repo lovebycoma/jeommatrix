@@ -58,13 +58,9 @@ The address of the page keeps the options, and `cover.sh` takes the same ones, o
 | Setting | Value |
 | --- | --- |
 | Root directory | `site` |
-| Build command | see below |
+| Build command | `./build.sh` |
 | Output directory | `public` |
 | Environment variable | `ZOLA_VERSION` = `0.23.6` |
 | Custom domain | `jeommatrix.lovebycoma.com` |
 
-The build command gives previews their own address, or the browser would block their files:
-
-```bash
-if [ "$CF_PAGES_BRANCH" = main ]; then zola build; else zola build --base-url "$CF_PAGES_URL"; fi
-```
+`build.sh` takes the fonts from the latest release on GitHub, because they are not in the repository. So there must be a release first, and after a new one the site has to be deployed again. It also gives previews their own address, or the browser would block their files.
