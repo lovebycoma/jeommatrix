@@ -1,3 +1,6 @@
+> [!WARNING]
+> 본 프로젝트는 개인이 만든 바이브 코딩 프로젝트입니다.
+
 <div align="center">
 
 **한국어** | [English](README.en.md)

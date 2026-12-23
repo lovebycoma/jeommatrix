@@ -1,3 +1,6 @@
+> [!WARNING]
+> JeomMatrix is a personal vibe-coded project.
+
 <div align="center">
 
 [한국어](README.md) | **English**
