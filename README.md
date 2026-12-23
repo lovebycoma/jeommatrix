@@ -137,9 +137,9 @@ python3 -m venv .venv
 - **[Stefan Schmidt](https://www.stefanschmidtart.com/)**: 원본 폰트 DotMatrix를 만들었습니다.
 - **[Monad ABXY](https://monadabxy.com)**: 한글의 바탕이 된 모나를 만들었습니다.
 
-JeomMatrix는 DotMatrix나 모나의 제작자와 관계없는 별도 프로젝트입니다.
+두 폰트가 없었다면 JeomMatrix도 없었습니다. 멋진 글자를 만들고, 누구나 고쳐 쓸 수 있게 열어 주셔서 고맙습니다.
 
-멋진 폰트를 만들어주신 모든 분들께 감사드립니다.
+JeomMatrix는 DotMatrix나 모나의 제작자와 관계없는 별도 프로젝트입니다.
 
 ## 라이선스
 

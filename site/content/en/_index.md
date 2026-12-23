@@ -131,4 +131,6 @@ code {
 - [Stefan Schmidt](https://www.stefanschmidtart.com/) drew [DotMatrix](https://github.com/Gissio/font_DotMatrix), the original font.
 - [Monad ABXY](https://monadabxy.com) drew [Mona](https://github.com/MonadABXY/mona-font), the source of the Hangul.
 
-JeomMatrix is a separate project, not affiliated with either of them. Thank you to everyone who made these wonderful fonts.
+JeomMatrix would not exist without these two fonts. Thank you for drawing them so beautifully, and for leaving them open for anyone to build on.
+
+JeomMatrix is a separate project, not affiliated with either of them.

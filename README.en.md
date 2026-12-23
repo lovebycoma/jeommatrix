@@ -135,9 +135,9 @@ python3 -m venv .venv
 - **[Stefan Schmidt](https://www.stefanschmidtart.com/)** drew DotMatrix, the original font.
 - **[Monad ABXY](https://monadabxy.com)** drew Mona, the source of the Hangul.
 
-JeomMatrix is a separate project, not affiliated with the makers of DotMatrix or Mona.
+JeomMatrix would not exist without these two fonts. Thank you for drawing them so beautifully, and for leaving them open for anyone to build on.
 
-Thank you to everyone who made these wonderful fonts.
+JeomMatrix is a separate project, not affiliated with the makers of DotMatrix or Mona.
 
 ## License
 
