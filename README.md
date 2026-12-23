@@ -21,8 +21,6 @@
 
 더한 것은 한글뿐입니다. 나머지 글자는 점 하나까지 DotMatrix 그대로입니다.
 
-<img src="images/nostalgia.avif" alt="종이에 인쇄한 글: Dot Matrix Printer 써 본 적도 없는데 향수가 느껴지는 이유는 뭘까?" width="100%">
-
 ## 목차
 
 - [특징](#특징)
@@ -36,6 +34,8 @@
 - [라이선스](#라이선스)
 
 ## 특징
+
+<img src="images/nostalgia.avif" alt="종이에 인쇄한 글: Dot Matrix Printer 써 본 적도 없는데 향수가 느껴지는 이유는 뭘까?" width="100%">
 
 <img src="images/bankbook.avif" alt="영문과 한글의 줄이 맞는 통장 거래 내역" width="100%">
 

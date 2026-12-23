@@ -21,8 +21,6 @@ Isn't this how Hangul would look, printed on a dot matrix printer?
 
 Only Hangul is added. Every other character is DotMatrix as it was, down to the last dot.
 
-<img src="images/nostalgia.avif" alt="Korean text printed on paper: I have never even used a dot matrix printer, so why does it feel nostalgic?" width="100%">
-
 ## Contents
 
 - [Highlights](#highlights)
@@ -36,6 +34,8 @@ Only Hangul is added. Every other character is DotMatrix as it was, down to the 
 - [License](#license)
 
 ## Highlights
+
+<img src="images/nostalgia.avif" alt="Korean text printed on paper: I have never even used a dot matrix printer, so why does it feel nostalgic?" width="100%">
 
 <img src="images/bankbook.avif" alt="A Korean bankbook, with Hangul and numbers in straight columns" width="100%">
 
