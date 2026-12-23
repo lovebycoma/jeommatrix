@@ -39,14 +39,17 @@ New styles that draw something other than text, such as borders or images, must 
 
 ## Covers
 
-`/cover/` makes covers in any size, with `dot` as the pitch of the dots in pixels. It has the same 3D view as the page, but the paper or the CRT fills the picture. Sliders set the angle, zoom, blur, focus, RGB split, vignette, noise and more; `Save PNG` saves the picture. It is a draft, so it is never deployed.
+`/cover/` makes covers in any size, with `dot` as the pitch of the dots in pixels. It has the same 3D view as the page, but the paper or the CRT fills the picture. Sliders set the angle, zoom, blur, focus, RGB split, vignette, noise and more; `Save WebP` and `Save AVIF` save the picture with all its values and its text as XMP metadata, and `Open picture` brings them back. AVIF needs a browser with an AV1 encoder, such as Chromium. It is a draft, so it is never deployed.
 
-The address of the page keeps the options, and `cover.sh` takes the same ones:
+The pictures of the main README, in `../images`, are made this way. To change one, open it, edit it and save it again.
+
+The address of the page keeps the options, and `cover.sh` takes the same ones, or a saved picture. It saves a PNG, without the values:
 
 ```bash
 ./cover.sh cover.png "lang=en&theme=dark&w=1920&h=1080"
 ./cover.sh cover.png "turn=-20&tilt=10&blur=150&split=200"
 ./cover.sh cover.png "webgl=0" # flat
+./cover.sh cover.png ../images/code.avif # the values in a saved picture
 ./cover.sh --social   # static/og/*.png, the images for shared links
 ```
 

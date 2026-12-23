@@ -4,6 +4,7 @@
 #   ./cover.sh cover.png "lang=en&theme=dark&w=1920&h=1080"
 #   ./cover.sh cover.png "turn=-20&tilt=10&blur=150&split=200"   # the sliders of /cover/
 #   ./cover.sh cover.png "webgl=0"                                 # flat
+#   ./cover.sh cover.png ../images/code.avif                       # the values in a saved picture
 #   ./cover.sh --social     # the images for links, static/og/*.png
 set -eu
 cd "$(dirname "$0")"
@@ -38,6 +39,12 @@ if [ "$1" = "--social" ]; then
   mkdir -p static/og
   save static/og/ko.png "lang=ko"
   save static/og/en.png "lang=en"
+elif [ -f "${2:-}" ]; then
+  save "$1" "$(python3 -c '
+import html, json, re, sys, urllib.parse
+found = re.search(rb"<rdf:li xml:lang=\"x-default\">({.*?})</rdf:li>", open(sys.argv[1], "rb").read(), re.S)
+if not found: sys.exit("There are no values in this picture.")
+print(urllib.parse.urlencode(json.loads(html.unescape(found[1].decode()))))' "$2")"
 else
   save "$1" "${2:-}"
 fi

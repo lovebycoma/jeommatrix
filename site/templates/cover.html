@@ -1,6 +1,7 @@
 {# Development only: covers and social images, made of the same type and the same 3D view as
    the page. Options go in the address, and the page keeps them there:
-   ?lang=ko&theme=light&w=1200&h=630&dot=4&turn=11&blur=150 #}
+   ?lang=ko&theme=light&w=1200&h=630&dot=4&turn=11&blur=150&title=JeomMatrix&text=...
+   A saved picture holds all its values as XMP metadata: "Open picture" and cover.sh read them. #}
 <!doctype html>
 <html lang="ko" data-theme="light">
 <head>
@@ -74,9 +75,11 @@
     <label>Language <select name="lang"><option>ko</option><option>en</option></select></label>
     <label>WebGL <input name="webgl" type="checkbox" checked></label>
     <div class="buttons">
-      <button type="button" id="save" class="in-3d-only">Save PNG</button>
+      <button type="button" data-save="webp" class="in-3d-only">Save WebP</button>
+      <button type="button" data-save="avif" class="in-3d-only">Save AVIF</button>
       <button type="button" id="reset" class="in-3d-only">Reset view</button>
     </div>
+    <label>Open picture <input id="open" type="file" accept=".webp,.avif"></label>
     <p>Click the text to edit it. The address keeps the options, and cover.sh takes the same ones.</p>
   </form>
 
@@ -286,8 +289,24 @@
       frame ||= requestAnimationFrame(update);
     }
 
+    // An empty line that is edited holds a <br>, which innerText turns into a line break.
+    const textOf = (element) => element.innerText.replace(/\n$/, "");
+    const [title, text] = cover.children;
+
+    // Everything that makes the picture, also what is as usual, so that it can be made again.
+    function valuesOf() {
+      const values = { title: textOf(title), text: textOf(text) };
+      for (const input of inputs) {
+        const value = input.type === "checkbox" ? Number(input.checked) : input.value;
+        values[input.name] = input.matches("select") ? value : Number(value);
+      }
+      return values;
+    }
+
     function keepOptions() {
       const query = new URLSearchParams();
+      if (textOf(title) !== "JeomMatrix") query.set("title", textOf(title));
+      if (textOf(text) !== TAGLINES[fields.lang.value]) query.set("text", textOf(text));
       for (const input of inputs) {
         if (valueOf(input) !== usualOf(input)) query.set(input.name, valueOf(input));
       }
@@ -295,7 +314,7 @@
     }
 
     function setTagline() {
-      cover.querySelector("p").textContent = TAGLINES[fields.lang.value];
+      text.textContent = TAGLINES[fields.lang.value];
     }
 
     const options = new URLSearchParams(location.search);
@@ -322,22 +341,175 @@
       keepOptions();
       request();
     });
-    document.getElementById("save").addEventListener("click", () => {
-      ink = { ...ink, marks: [], caret: null };
-      paint(); // the canvas can only be read right after it is painted
-      canvas.toBlob((blob) => {
-        const link = document.createElement("a");
-        link.href = URL.createObjectURL(blob);
-        link.download = `jeommatrix-${fields.lang.value}-${fields.theme.value}-${canvas.width}x${canvas.height}.png`;
-        link.click();
-        setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+    for (const button of form.querySelectorAll("[data-save]")) {
+      button.addEventListener("click", async () => {
+        const type = button.dataset.save;
+        ink = { ...ink, marks: [], caret: null };
+        paint(); // the canvas can only be read right after it is painted
+        const copy = new OffscreenCanvas(canvas.width, canvas.height).getContext("2d");
+        copy.drawImage(canvas, 0, 0);
+        const xmp = toXmp(valuesOf());
+        try {
+          const file = await (type === "avif" ? toAvif(copy, xmp) : toWebp(copy, xmp));
+          const link = document.createElement("a");
+          link.href = URL.createObjectURL(file);
+          link.download = `jeommatrix-${fields.lang.value}-${fields.theme.value}-${canvas.width}x${canvas.height}.${type}`;
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+        } catch (error) {
+          alert(`This browser cannot save ${type.toUpperCase()}: ${error.message}`);
+        }
       });
+    }
+    document.getElementById("open").addEventListener("change", async ({ target }) => {
+      const values = target.files[0] && readXmp(await target.files[0].text());
+      target.value = "";
+      if (!values) return alert("There are no values in this picture.");
+      for (const input of inputs) {
+        if (!(input.name in values)) continue;
+        if (input.type === "checkbox") input.checked = Boolean(values[input.name]);
+        else input.value = values[input.name];
+      }
+      title.textContent = values.title;
+      text.textContent = values.text;
+      keepOptions();
+      request();
     });
+
+    /* Pictures with their values */
+
+    // The values are the description of the picture, as JSON.
+    function toXmp(values) {
+      const json = JSON.stringify(values).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+      return new TextEncoder().encode(
+        '<?xpacket begin="\ufeff" id="W5M0MpCehiHzreSzNTczkc9d"?><x:xmpmeta xmlns:x="adobe:ns:meta/">' +
+          '<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">' +
+          '<rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:description><rdf:Alt>' +
+          `<rdf:li xml:lang="x-default">${json}</rdf:li>` +
+          '</rdf:Alt></dc:description></rdf:Description></rdf:RDF></x:xmpmeta><?xpacket end="r"?>',
+      );
+    }
+
+    function readXmp(file) {
+      const json = file.match(/<rdf:li xml:lang="x-default">(\{.*?\})<\/rdf:li>/s)?.[1];
+      return json && JSON.parse(json.replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&amp;", "&"));
+    }
+
+    function join(...parts) {
+      const all = new Uint8Array(parts.reduce((size, part) => size + part.length, 0));
+      let at = 0;
+      for (const part of parts) {
+        all.set(part, at);
+        at += part.length;
+      }
+      return all;
+    }
+    const ascii = (letters) => Uint8Array.from(letters, (letter) => letter.charCodeAt(0));
+    const big = (value, size) => Uint8Array.from({ length: size }, (_, i) => value / 256 ** (size - 1 - i));
+    const little = (value, size) => big(value, size).reverse();
+
+    // The browser writes the picture, and the metadata is one more chunk of the file.
+    async function toWebp({ canvas: { width, height }, canvas }, xmp) {
+      const blob = await canvas.convertToBlob({ type: "image/webp", quality: 0.92 });
+      if (blob.type !== "image/webp") throw new Error("no encoder");
+      const file = new Uint8Array(await blob.arrayBuffer());
+      const chunk = (name, data) => join(ascii(name), little(data.length, 4), data, new Uint8Array(data.length % 2));
+      let flags = 4; // XMP
+      let rest = file.subarray(12);
+      if (String.fromCharCode(...rest.subarray(0, 4)) === "VP8X") {
+        flags |= rest[8];
+        rest = rest.subarray(18);
+      }
+      const head = chunk("VP8X", join([flags, 0, 0, 0], little(width - 1, 3), little(height - 1, 3)));
+      const body = join(ascii("WEBP"), head, rest, chunk("XMP ", xmp));
+      return new Blob([ascii("RIFF"), little(body.length, 4), body], { type: "image/webp" });
+    }
+
+    // A canvas cannot be saved as AVIF, but the browser can encode a video of one frame in AV1.
+    // An AVIF file is that frame in a few boxes, with the metadata as a second item.
+    async function toAvif(copy, xmp) {
+      if (!window.VideoEncoder) throw new Error("no encoder");
+      const { width, height } = copy.canvas;
+      const { data } = copy.getImageData(0, 0, width, height);
+      // Full color for every pixel (4:4:4), or the thin colored edges would blur.
+      const size = width * height;
+      const planes = new Uint8ClampedArray(size * 3);
+      for (let i = 0; i < size; i++) {
+        const [r, g, b] = [data[i * 4], data[i * 4 + 1], data[i * 4 + 2]];
+        const y = 0.299 * r + 0.587 * g + 0.114 * b;
+        planes[i] = y;
+        planes[i + size] = 128 + (b - y) / 1.772;
+        planes[i + size * 2] = 128 + (r - y) / 1.402;
+      }
+      const frame = new VideoFrame(planes, {
+        format: "I444",
+        codedWidth: width,
+        codedHeight: height,
+        timestamp: 0,
+        colorSpace: { primaries: "bt709", transfer: "iec61966-2-1", matrix: "smpte170m", fullRange: true },
+      });
+      const level = size > 8912896 ? 16 : size > 2359296 ? 12 : 8;
+      const config = { codec: `av01.1.${String(level).padStart(2, "0")}M.08.0.000`, width, height, bitrateMode: "quantizer" };
+      if (!(await VideoEncoder.isConfigSupported(config)).supported) throw new Error("no encoder");
+      let stream = null;
+      let failure = null;
+      const encoder = new VideoEncoder({
+        output: (chunk) => {
+          stream = new Uint8Array(chunk.byteLength);
+          chunk.copyTo(stream);
+        },
+        error: (error) => (failure = error),
+      });
+      encoder.configure(config);
+      encoder.encode(frame, { keyFrame: true, av1: { quantizer: 36 } });
+      frame.close();
+      await encoder.flush().catch((error) => (failure ??= error));
+      if (!stream) throw failure ?? new Error("no picture");
+      encoder.close();
+      if (stream[0] === 0x12 && stream[1] === 0) stream = stream.subarray(2); // a mark that only videos have
+
+      const box = (name, ...parts) => {
+        const content = join(...parts);
+        return join(big(content.length + 8, 4), ascii(name), content);
+      };
+      const full = (name, version, flags, ...parts) => box(name, [version], big(flags, 3), ...parts);
+      const item = (id, type, ...parts) => full("infe", 2, 0, big(id, 2), [0, 0], ascii(type), ...parts);
+      const type = box("ftyp", ascii("avif"), big(0, 4), ascii("avifmif1miafMA1A"));
+      const meta = (start) =>
+        full("meta", 0, 0,
+          full("hdlr", 0, 0, big(0, 4), ascii("pict"), new Uint8Array(13)),
+          full("pitm", 0, 0, big(1, 2)),
+          full("iloc", 0, 0, [0x44, 0], big(2, 2),
+            big(1, 2), big(0, 2), big(1, 2), big(start, 4), big(stream.length, 4),
+            big(2, 2), big(0, 2), big(1, 2), big(start + stream.length, 4), big(xmp.length, 4)),
+          full("iinf", 0, 0, big(2, 2), item(1, "av01", [0]), item(2, "mime", [0], ascii("application/rdf+xml\0"))),
+          full("iref", 0, 0, box("cdsc", big(2, 2), big(1, 2), big(1, 2))),
+          box("iprp",
+            box("ipco",
+              full("ispe", 0, 0, big(width, 4), big(height, 4)),
+              full("pixi", 0, 0, [3, 8, 8, 8]),
+              box("av1C", [0x81, (1 << 5) | level, 0, 0]),
+              box("colr", ascii("nclx"), big(1, 2), big(13, 2), big(6, 2), [0x80])),
+            full("ipma", 0, 0, big(1, 4), big(1, 2), [4, 1, 2, 0x83, 4])));
+      const start = type.length + meta(0).length + 8;
+      return new Blob([type, meta(start), box("mdat", stream, xmp)], { type: "image/avif" });
+    }
+
+    cover.addEventListener("input", keepOptions);
     for (const type of ["input", "focusin", "focusout"]) cover.addEventListener(type, request);
     document.addEventListener("selectionchange", request);
     document.fonts.addEventListener("loadingdone", request);
 
     setTagline();
+    if (options.has("title")) title.textContent = options.get("title");
+    if (options.has("text")) text.textContent = options.get("text");
+    if (options.has("shot")) { // for cover.sh
+      const values = document.createElement("script");
+      values.type = "application/json";
+      values.id = "values";
+      values.textContent = JSON.stringify(valuesOf()).replaceAll("<", "\\u003c");
+      document.body.append(values);
+    }
     update();
     document.fonts.ready.then(update);
   </script>
