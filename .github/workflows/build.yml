@@ -1,11 +1,9 @@
-# Builds and checks the fonts. A published release gets them as a zip:
+# Builds and checks the fonts for a published release, which gets them as a zip:
 # create the release for a tag such as v1.000, matching VERSION in build.py.
+# To try a build without a release, run it by hand from the Actions tab.
 name: Build
 
 on:
-  push:
-    branches: [main]
-  pull_request:
   release:
     types: [published]
   workflow_dispatch:
