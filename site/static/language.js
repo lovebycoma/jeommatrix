@@ -15,7 +15,7 @@ const findLink = (target) => target.closest?.(".bar a[hreflang]");
 function loadFonts(page) {
   const load = (style, selector) => {
     const text = [...page.querySelectorAll(selector)].map((element) => element.textContent).join("");
-    return document.fonts.load(`${style} 1em "JeomMatrix Code"`, text);
+    return document.fonts.load(`${style} 1em "JeomMatrix"`, text);
   };
   return Promise.allSettled([
     load("400", "body"),

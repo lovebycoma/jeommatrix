@@ -12,7 +12,7 @@
   {% for file in fonts.preload %}
   <link rel="preload" href="{{ get_url(path="fonts/dynamic-subset/" ~ file) }}" as="font" type="font/woff2" crossorigin>
   {% endfor %}
-  <link rel="stylesheet" href="{{ get_url(path="fonts/jeommatrix-code-dynamic-subset.css", cachebust=true) }}">
+  <link rel="stylesheet" href="{{ get_url(path="fonts/jeommatrix-dynamic-subset.css", cachebust=true) }}">
   <link rel="stylesheet" href="{{ get_url(path="style.css", cachebust=true) }}">
   <link rel="icon" href="{{ get_url(path="icon.svg") }}" type="image/svg+xml">
 

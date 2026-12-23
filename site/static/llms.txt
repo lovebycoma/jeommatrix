@@ -2,7 +2,7 @@
 
 > JeomMatrix is a free monospace coding font with the look of a dot matrix printer. It adds all 11,172 modern Hangul syllables to DotMatrix, a font drawn on the 9-pin grid of the Epson FX-80.
 
-- Families: JeomMatrix Mono, and JeomMatrix Code with programming ligatures
+- Family: JeomMatrix, with programming ligatures that can be turned off (`calt` and `liga`)
 - Styles: Regular, Bold, Italic, Bold Italic
 - Characters: 16,140 (4,917 from DotMatrix, 11,172 Hangul syllables, 51 compatibility jamo)
 - Width: a Hangul syllable is exactly two Latin cells

@@ -57,7 +57,7 @@ body {
   max-width: calc(var(--measure) + var(--line) * 2);
   margin-inline: auto;
   padding: var(--line);
-  font: 400 1rem / var(--line) "JeomMatrix Code", monospace;
+  font: 400 1rem / var(--line) "JeomMatrix", monospace;
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
@@ -120,6 +120,7 @@ h2 {
 h3,
 p + p,
 .prose ul + p,
+.prose p + ul,
 .prose pre,
 .strokes {
   margin-top: var(--line);

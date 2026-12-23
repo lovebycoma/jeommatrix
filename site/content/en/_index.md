@@ -1,12 +1,12 @@
 +++
 title = "JeomMatrix: a dot matrix coding font with Hangul"
-description = "JeomMatrix is a free monospace coding font with the look of a dot matrix printer: DotMatrix plus all 11,172 Hangul syllables, with ligatures, italics and web fonts."
+description = "JeomMatrix is a free coding font that looks printed on a dot matrix printer: DotMatrix plus all 11,172 Hangul syllables, two Latin cells wide, with ligatures, italics and web fonts."
 template = "home.html"
 
 [extra]
 lang = "en"
 tagline = "Isn’t this how Hangul would look, printed on a dot matrix printer?"
-intro = "JeomMatrix is a free font that adds Hangul, the Korean script, to DotMatrix, a coding font drawn on the grid of a dot matrix printer. Korean and English look as if they came out of the same printer. Jeom (점) is Korean for dot."
+intro = "JeomMatrix is a free coding font that looks printed on a dot matrix printer. It adds all 11,172 syllables of Hangul, the Korean script, to DotMatrix, struck with the same dots. Use it for code, in a terminal or on a website. Jeom (점) is Korean for dot."
 download = "Download"
 source = "GitHub"
 
@@ -42,8 +42,8 @@ question = "Is it free, also for commercial use?"
 answer = "Yes. It is licensed under the SIL Open Font License 1.1, so people and companies can use it for free in documents, websites, apps, print and video. The font files may not be sold by themselves."
 
 [[extra.faq.items]]
-question = "What is the difference between Mono and Code?"
-answer = "The letters are the same. JeomMatrix Code has programming ligatures, which draw operators such as => and !== as one sign. JeomMatrix Mono has none."
+question = "Can I turn the ligatures off?"
+answer = "Yes. The ligatures, which draw operators such as => and !== as one sign, are on by default. “Turn off the ligatures” above shows the settings."
 
 [[extra.faq.items]]
 question = "Should I install the TTF or the OTF fonts?"
@@ -67,7 +67,7 @@ answer = "Most Hangul is drawn in 9 × 9 dots. Syllables with many strokes, such
 - **The columns line up.** A Hangul syllable is exactly two Latin cells wide, so tables, comments and terminals stay in their columns.
 - **The same dots.** Hangul is struck with the same dot, on the same grid and with the same wobble as the Latin letters.
 - **Diagonals like the printer’s.** The strokes of ㅅ, ㅈ and ㄱ step by half a dot, the way DotMatrix draws A and V.
-- **Ligatures next to Hangul.** `=>` and `!==` still join when Hangul is right beside them.
+- **Ligatures next to Hangul.** `=>` and `!==` still join when Hangul is right beside them. You can also turn them off.
 - **The original is untouched.** Only Hangul is added. Every other character is DotMatrix, down to the last dot.
 
 ## In numbers {#numbers}
@@ -99,17 +99,30 @@ answer = "Most Hangul is drawn in 9 × 9 dots. Syllables with many strokes, such
 
 ## Install {#install}
 
-Download `JeomMatrix.zip` from [GitHub Releases](https://github.com/lovebycoma/jeommatrix/releases/latest) and install the fonts in the `ttf` folder. They are named `JeomMatrix Mono` and `JeomMatrix Code`.
+Download `JeomMatrix.zip` from [GitHub Releases](https://github.com/lovebycoma/jeommatrix/releases/latest), unzip it, and install the four fonts in the `ttf` folder. Then pick `JeomMatrix` in the font settings of your editor or terminal.
 
-For the web, put the `webfonts` folder on your server and link the CSS. The dynamic subset stays light: a page loads only the files of the characters it shows.
+## Turn off the ligatures {#ligatures}
+
+The ligatures are on by default. To turn them off, use the setting of your application.
+
+- **VS Code:** `"editor.fontLigatures": false`
+- **kitty:** `disable_ligatures always`
+- **Ghostty:** `font-feature = -calt, -liga`
+- **CSS:** `font-variant-ligatures: none`
+
+Elsewhere, turn off both of the OpenType features `calt` and `liga`.
+
+## Use it on the web {#web}
+
+Put the `webfonts` folder of the same zip on your server and link the CSS. The dynamic subset stays light: a page loads only the files of the characters it shows.
 
 ```html
-<link rel="stylesheet" href="webfonts/jeommatrix-code-dynamic-subset.css">
+<link rel="stylesheet" href="webfonts/jeommatrix-dynamic-subset.css">
 ```
 
 ```css
 code {
-  font-family: "JeomMatrix Code", monospace;
+  font-family: "JeomMatrix", monospace;
 }
 ```
 

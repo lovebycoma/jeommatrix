@@ -1,12 +1,12 @@
 +++
 title = "JeomMatrix: 한글 도트 매트릭스 코딩 폰트"
-description = "JeomMatrix는 도트 매트릭스 프린터 느낌의 코딩 폰트 DotMatrix에 한글 11,172자를 더한 무료 고정폭 폰트입니다. 합자, 이탤릭, 웹폰트를 지원합니다."
+description = "JeomMatrix는 도트 프린터로 찍은 듯한 무료 한글 코딩 폰트입니다. DotMatrix에 한글 11,172자를 더했고, 한글과 영문의 줄이 맞습니다. 합자, 이탤릭, 웹폰트를 지원합니다."
 template = "home.html"
 
 [extra]
 lang = "ko"
 tagline = "한글을 도트 매트릭스 프린터로 프린트하면 이런 느낌 아닐까?"
-intro = "JeomMatrix는 도트 프린터의 격자에 맞춰 그린 코딩 폰트 DotMatrix에 한글을 더한 무료 폰트입니다. 한글과 영문이 같은 프린터에서 나온 것처럼 보입니다. 이름의 Jeom은 ‘점’입니다."
+intro = "JeomMatrix는 도트 프린터로 찍은 듯한 무료 코딩 폰트입니다. 영문 폰트 DotMatrix에 한글 11,172자를 같은 점으로 찍어 더했습니다. 코드에도, 터미널에도, 웹사이트에도 쓸 수 있습니다. 이름의 Jeom은 ‘점’입니다."
 download = "내려받기"
 source = "GitHub"
 
@@ -42,8 +42,8 @@ question = "무료인가요? 상업적으로 써도 되나요?"
 answer = "네. SIL Open Font License 1.1을 따르므로 개인과 회사 모두 무료로 쓸 수 있고, 문서, 웹사이트, 앱, 인쇄물, 영상에 넣어도 됩니다. 다만 폰트 파일만 따로 판매할 수는 없습니다."
 
 [[extra.faq.items]]
-question = "Mono와 Code는 무엇이 다른가요?"
-answer = "글자 모양은 같습니다. JeomMatrix Code는 => 나 !== 같은 기호를 하나로 이어 그리는 프로그래밍 합자가 있고, JeomMatrix Mono는 없습니다."
+question = "합자를 끌 수 있나요?"
+answer = "네. => 나 !== 같은 기호를 이어 그리는 합자는 기본으로 켜져 있고, 편집기나 터미널의 설정으로 끌 수 있습니다. 설정하는 법은 위의 ‘합자 끄기’에 있습니다."
 
 [[extra.faq.items]]
 question = "TTF와 OTF 중 무엇을 설치해야 하나요?"
@@ -67,7 +67,7 @@ answer = "한글을 대부분 가로세로 9점 안에 그리기 때문입니다
 - **줄이 맞습니다.** 한글 한 글자가 정확히 영문 두 칸이라 표, 주석, 터미널 화면의 줄이 어긋나지 않습니다.
 - **점이 같습니다.** 한글도 영문과 같은 점을 같은 격자에, 같은 정도로 흔들리게 찍었습니다.
 - **대각선이 프린터답습니다.** ㅅ, ㅈ, ㄱ의 획이 DotMatrix의 A와 V처럼 반 점씩 내려갑니다.
-- **한글 옆에서도 합자가 됩니다.** `=>`나 `!==`는 한글과 붙어 있어도 이어집니다.
+- **한글 옆에서도 합자가 됩니다.** `=>`나 `!==`는 한글과 붙어 있어도 이어집니다. 원하지 않으면 끌 수 있습니다.
 - **원본은 그대로입니다.** 더한 것은 한글뿐이고, 나머지 글자는 점 하나까지 DotMatrix입니다.
 
 ## 숫자로 보기 {#numbers}
@@ -99,17 +99,30 @@ answer = "한글을 대부분 가로세로 9점 안에 그리기 때문입니다
 
 ## 설치 {#install}
 
-[GitHub Releases](https://github.com/lovebycoma/jeommatrix/releases/latest)에서 `JeomMatrix.zip`을 받아 `ttf` 폴더의 폰트를 설치하세요. 폰트 이름은 `JeomMatrix Mono`와 `JeomMatrix Code`입니다.
+[GitHub Releases](https://github.com/lovebycoma/jeommatrix/releases/latest)에서 `JeomMatrix.zip`을 받아 압축을 풀고, `ttf` 폴더의 폰트 네 개를 설치하세요. 그다음 편집기나 터미널의 글꼴 설정에서 `JeomMatrix`를 고르면 됩니다.
 
-웹에서는 `webfonts` 폴더를 서버에 올리고 CSS를 연결하세요. 다이나믹 서브셋은 페이지에 나온 글자의 파일만 받아서 가볍습니다.
+## 합자 끄기 {#ligatures}
+
+합자는 기본으로 켜져 있습니다. 끄려면 쓰는 프로그램에 이렇게 설정하세요.
+
+- **VS Code:** `"editor.fontLigatures": false`
+- **kitty:** `disable_ligatures always`
+- **Ghostty:** `font-feature = -calt, -liga`
+- **CSS:** `font-variant-ligatures: none`
+
+다른 프로그램에서는 오픈타입 기능 `calt`와 `liga`를 둘 다 끄세요.
+
+## 웹에서 쓰기 {#web}
+
+ 같은 압축 파일에 있는 `webfonts` 폴더를 서버에 올리고 CSS를 연결하세요. 다이나믹 서브셋은 페이지에 나온 글자의 파일만 받아서 가볍습니다.
 
 ```html
-<link rel="stylesheet" href="webfonts/jeommatrix-code-dynamic-subset.css">
+<link rel="stylesheet" href="webfonts/jeommatrix-dynamic-subset.css">
 ```
 
 ```css
 code {
-  font-family: "JeomMatrix Code", monospace;
+  font-family: "JeomMatrix", monospace;
 }
 ```
 
