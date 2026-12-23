@@ -137,8 +137,8 @@ python3 -m venv .venv
 
 JeomMatrix would not exist without these two fonts. Thank you for drawing them so beautifully, and for leaving them open for anyone to build on.
 
-JeomMatrix is a separate project, not affiliated with the makers of DotMatrix or Mona.
-
 ## License
 
 This project is licensed under the **SIL Open Font License, Version 1.1**, like DotMatrix and Mona. See [OFL.txt](OFL.txt) for the full text, and [openfontlicense.org](https://openfontlicense.org) for the FAQ.
+
+JeomMatrix is a separate project, not affiliated with the makers of DotMatrix or Mona.

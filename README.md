@@ -139,8 +139,8 @@ python3 -m venv .venv
 
 두 폰트가 없었다면 JeomMatrix도 없었습니다. 멋진 글자를 만들고, 누구나 고쳐 쓸 수 있게 열어 주셔서 고맙습니다.
 
-JeomMatrix는 DotMatrix나 모나의 제작자와 관계없는 별도 프로젝트입니다.
-
 ## 라이선스
 
 DotMatrix, 모나와 마찬가지로 **SIL Open Font License 1.1**을 따릅니다. 전문은 [OFL.txt](OFL.txt)에, 자주 묻는 질문은 [openfontlicense.org](https://openfontlicense.org)에 있습니다.
+
+JeomMatrix는 DotMatrix나 모나의 제작자와 관계없는 별도 프로젝트입니다.

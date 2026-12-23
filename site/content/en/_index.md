@@ -15,6 +15,7 @@ skip = "Skip to content"
 languages = "Language"
 dark = "Dark mode"
 scene = "WebGL view"
+unaffiliated = "A separate project, not affiliated with the makers of DotMatrix or Mona."
 
 [extra.editor]
 title = "Try it"
@@ -132,5 +133,3 @@ code {
 - [Monad ABXY](https://monadabxy.com) drew [Mona](https://github.com/MonadABXY/mona-font), the source of the Hangul.
 
 JeomMatrix would not exist without these two fonts. Thank you for drawing them so beautifully, and for leaving them open for anyone to build on.
-
-JeomMatrix is a separate project, not affiliated with either of them.

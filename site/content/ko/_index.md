@@ -15,6 +15,7 @@ skip = "본문으로 건너뛰기"
 languages = "언어"
 dark = "다크 모드"
 scene = "WebGL 화면"
+unaffiliated = "DotMatrix나 모나의 제작자와 관계없는 별도 프로젝트입니다."
 
 [extra.editor]
 title = "써 보기"
@@ -132,5 +133,3 @@ code {
 - [Monad ABXY](https://monadabxy.com): 한글의 바탕이 된 [모나](https://github.com/MonadABXY/mona-font)를 만들었습니다.
 
 두 폰트가 없었다면 JeomMatrix도 없었습니다. 멋진 글자를 만들고, 누구나 고쳐 쓸 수 있게 열어 주셔서 고맙습니다.
-
-JeomMatrix는 두 제작자와 관계없는 별도 프로젝트입니다.
